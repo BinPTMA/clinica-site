@@ -7,6 +7,7 @@
 <title>Painel do site</title>
 <link rel="stylesheet" href="estilo.css">
 <script src="dados.js"></script>
+<script src="supabase.js"></script>
 <style>
   html, body { height: 100%; }
   body { background: #e9eaeb; overflow: hidden; }
@@ -174,7 +175,7 @@
     <div class="campo" id="campo-senha2" hidden><label for="senha2">Repita a senha</label><input id="senha2" type="password" autocomplete="new-password"></div>
     <p class="erro" id="erro-entrar" role="alert" style="color:var(--vermelho);font-weight:600;font-size:14px"></p>
     <button class="btn btn-escuro" id="bt-entrar">Entrar</button>
-    <p style="color:var(--suave);font-size:12px" id="esqueci">Esqueceu? Apague o arquivo <b>.senha</b> na pasta do site, reinicie o servidor e crie outra no computador.</p>
+    <p style="color:var(--suave);font-size:12px" id="esqueci">Esqueceu? No computador: apague o arquivo <b>.senha</b> e reinicie o servidor. No site publicado: troque a senha do usuário no Supabase (Authentication, Users).</p>
   </form>
 </div>
 

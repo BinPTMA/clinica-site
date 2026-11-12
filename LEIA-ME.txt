@@ -23,11 +23,16 @@ SITE DA CLÍNICA - como usar
 3) MENSAGENS DO FORMULÁRIO
    Ficam em mensagens.json e aparecem no editar.html. São apagadas sozinhas depois de 12 meses (LGPD).
 
-4) PUBLICAR NA INTERNET (depois)
-   O site funciona em hospedagem estática (Netlify etc.) só enviando os arquivos.
-   Lá o formulário não tem servidor: quem tentar enviar recebe o aviso para chamar no WhatsApp.
-   Para o formulário funcionar online, é preciso uma função de servidor (dá para fazer quando for publicar).
-   Não envie: .senha, mensagens.json, server.js, editar.html.
+4) PUBLICAR NA INTERNET (Netlify + Supabase)
+   a) Crie um projeto novo no Supabase. Em Authentication > Users > Add user, crie o usuário do editor
+      (e-mail e a senha que vai usar no editar.html). Em Authentication > Sign In / Providers, desligue
+      "Allow new users to sign up".
+   b) Abra supabase/CLINICA_SUPABASE.sql, troque o e-mail marcado pelo do editor e rode no SQL Editor.
+   c) Em supabase.js, preencha as 3 linhas do topo: Project URL, chave publishable e o e-mail do editor.
+   d) Envie para o Netlify o zip do site (sem server.js, .senha, mensagens.json e a pasta supabase).
+   Pronto: o editar.html do site publicado entra com a senha do usuário do Supabase, salva o conteúdo,
+   envia fotos e mostra as mensagens do formulário. Mensagens com mais de 12 meses são apagadas sozinhas.
+   Enquanto supabase.js não estiver preenchido, o site funciona como antes pelo node server.js.
 
 5) ANTES DE PUBLICAR (obrigatório)
    - Trocar todos os [PREENCHER] e os dados de exemplo (nome, médicos, CRM, CNPJ, endereço).

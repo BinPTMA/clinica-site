@@ -543,3 +543,20 @@ em.serif, .serif { font-family: var(--serif); font-style: italic; font-weight: 4
 [data-tema="marfim"] .faixa-trilho span::after { background: var(--caramelo); }
 [data-tema="marfim"] .chips li { background: var(--branco); }
 [data-tema="marfim"] .painel-foto { background: linear-gradient(180deg, rgba(44,32,19,0) 45%, rgba(44,32,19,.45) 100%), repeating-linear-gradient(90deg, var(--linha-foto) 0 1px, transparent 1px 56px), linear-gradient(160deg, var(--foto-a), var(--foto-b)); }
+
+/* Toques V2: o que a versão de 12/11 tinha de melhor, sem repetir regras.
+   Tudo por token, então o tema Pedra e grafite continua igual ao que era. */
+:root { --link: var(--tinta); }
+:root[data-tema="marfim"] { --link: #855f30; }
+.abertura { background: radial-gradient(55% 75% at 88% 18%, color-mix(in srgb, var(--destaque) 9%, transparent), transparent 70%); }
+.numeros b { color: var(--destaque); }
+.medico .conferir, .hoje .end a, .guia-painel a:not(.btn) { color: var(--link); }
+.btn { transition: background .2s, color .2s, border-color .2s, transform .25s, box-shadow .25s; }
+.btn-escuro { box-shadow: 0 8px 22px rgba(var(--sombra-rgb), .16); }
+.btn-escuro:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(var(--sombra-rgb), .24); }
+.medico { transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+.medico:hover { transform: translateY(-6px); box-shadow: 0 20px 44px rgba(var(--sombra-rgb), .12); }
+.medico .foto img { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.medico:hover .foto img { transform: scale(1.05); }
+.perguntas details { transition: background .25s; }
+.perguntas details:hover { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--destaque) 5%, transparent), transparent); }
