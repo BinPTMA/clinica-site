@@ -21,8 +21,8 @@
   --raio: 14px;
   --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --largura: 1180px;
-  --gutter: clamp(16px, 4vw, 40px);
+  --largura: 1480px;
+  --gutter: clamp(16px, 4.5vw, 72px);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -424,7 +424,7 @@ em.serif, .serif { font-family: var(--serif); font-style: italic; font-weight: 4
 .cartao-est .quem { margin-top: 0; }
 
 /* Equipe no carrossel */
-.medico .foto { aspect-ratio: 4 / 3; }
+.medico .foto { aspect-ratio: 1 / 1; }
 
 /* Convênios e dúvidas lado a lado */
 .duas-col { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 5vw, 72px); align-items: start; }
@@ -478,3 +478,8 @@ em.serif, .serif { font-family: var(--serif); font-style: italic; font-weight: 4
 .painel-foto.com-foto::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent 40%, rgba(18,19,20,.45)); }
 .painel-foto .hoje { z-index: 2; }
 @media (max-width: 860px) { .guia-opcoes { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 8px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); } .guia-opcoes::-webkit-scrollbar { display: none; } .guia-opcoes button { flex: none; white-space: nowrap; scroll-snap-align: start; padding: 14px 18px; font-size: 15px; } .guia-opcoes button::after { display: none; } }
+
+/* Tela larga: aproveita mais a largura */
+.painel-foto { min-height: 0; aspect-ratio: 4 / 5; }
+@media (max-width: 900px) { .painel-foto { min-height: 0; } }
+@media (min-width: 1300px) { .trilho { grid-auto-columns: calc((100% - 64px) / 4.25); } .abertura .envolve { grid-template-columns: 1.25fr .75fr; } .cab-secao { grid-template-columns: 1.2fr 1fr; } }

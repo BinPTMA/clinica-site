@@ -83,7 +83,7 @@ const vazio = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, type
 function campo(p, k, v) {
   const id = 'c-' + p.replace(/\./g, '-');
   if (Array.isArray(v) && v.every(x => typeof x === 'string')) return `<div class="campo largo"><label for="${id}">${esc(nome(k))}</label><textarea id="${id}" data-lista="${p}">${esc(v.join('\n'))}</textarea></div>`;
-  if (FOTO.test(k)) return `<div class="campo largo"><span>${esc(nome(k))}</span><div class="foto-campo">${v ? `<img src="${esc(v)}" alt="">` : '<i>sem foto</i>'}<label class="btn btn-linha mini">Enviar foto<input type="file" accept="image/jpeg,image/png,image/webp" data-foto="${p}" hidden></label>${v ? `<button type="button" class="btn btn-linha mini" data-tirafoto="${p}">Tirar</button>` : ''}</div></div>`;
+  if (FOTO.test(k)) return `<div class="campo largo"><span>${esc(nome(k))}</span><div class="foto-campo">${v ? `<img src="${esc(v)}" alt="">` : '<i>sem foto</i>'}<label class="btn btn-linha mini">Enviar foto<input type="file" accept="image/*" data-foto="${p}" hidden></label>${v ? `<button type="button" class="btn btn-linha mini" data-tirafoto="${p}">Tirar</button>` : ''}</div></div>`;
   const t = typeof v === 'number' ? 'number' : 'text';
   return LONGOS.test(k) ? `<div class="campo largo"><label for="${id}">${esc(nome(k))}</label><textarea id="${id}" data-p="${p}">${esc(v)}</textarea></div>`
     : `<div class="campo"><label for="${id}">${esc(nome(k))}</label><input id="${id}" type="${t}" data-p="${p}" value="${esc(v)}"></div>`;
@@ -123,9 +123,17 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target; if (!t.dataset.foto || !t.files[0]) return;
-  const f = t.files[0]; if (f.size > 6e6) return alert('Foto muito grande (máximo 6 MB).');
+  const f = t.files[0]; t.value = '';
   $('#estado').textContent = 'Enviando foto...';
-  const dados = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
+  // Diminui e converte para JPG no próprio navegador: aceita foto grande de celular e corrige a rotação.
+  let dados;
+  try {
+    const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+    const lado = 1800, k = Math.min(1, lado / Math.max(bmp.width, bmp.height));
+    const cv = Object.assign(document.createElement('canvas'), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+    cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+    dados = cv.toDataURL('image/jpeg', 0.85);
+  } catch { $('#estado').textContent = 'Não consegui abrir esta foto. Use JPG ou PNG (no iPhone, o próprio celular converte ao escolher pela galeria).'; return; }
   const nomeFoto = t.dataset.foto === 'clinica.fotoRecepcao' ? 'recepcao' : (pega(t.dataset.foto.replace(/\.foto$/, '')).nome || 'foto');
   const r = await api('api/foto', { method: 'POST', body: JSON.stringify({ nome: nomeFoto, dados }) }).catch(() => null);
   const j = r ? await r.json().catch(() => ({})) : {};
