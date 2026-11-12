@@ -1,6 +1,8 @@
 /* Monta o site a partir de dados.js. Tudo o que é da clínica muda em dados.js (ou pelo editar.html). */
 (() => {
-  const D = window.DADOS, C = D.clinica, T = D.textos || {};
+  // Dentro do painel (index.html?previa) mostra o que está sendo editado, antes de salvar
+  const D = (() => { try { if (location.search.includes('previa') && parent !== window && parent.__PREVIA__) return parent.__PREVIA__; } catch {} return window.DADOS; })();
+  const C = D.clinica, T = D.textos || {};
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fone = t => String(t ?? '').replace(/\D/g, '');

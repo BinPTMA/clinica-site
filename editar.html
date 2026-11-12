@@ -4,166 +4,414 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Editar site</title>
+<title>Painel do site</title>
 <link rel="stylesheet" href="estilo.css">
 <script src="dados.js"></script>
 <style>
-  body { background: var(--fundo); }
-  .ed { max-width: 920px; margin: 0 auto; padding: 32px var(--gutter) 120px; }
-  .ed h1 { font-size: 34px; margin-bottom: 6px; }
-  .ed > p { color: var(--suave); margin-bottom: 24px; }
-  .bloco { background: var(--branco); border: 1px solid var(--linha); border-radius: var(--raio); margin-bottom: 14px; }
-  .bloco > summary { cursor: pointer; padding: 18px 20px; font-weight: 700; font-size: 17px; list-style: none; display: flex; justify-content: space-between; }
-  .bloco > summary::after { content: "+"; color: var(--suave); }
-  .bloco[open] > summary::after { content: "−"; }
-  .bloco > .corpo { padding: 0 20px 20px; display: grid; gap: 14px; }
-  .item { border: 1px solid var(--linha); border-radius: 10px; padding: 14px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-  .item .topo-item { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--suave); font-weight: 700; }
-  .item .largo { grid-column: 1 / -1; }
-  .mini { min-height: 34px; padding: 0 12px; font-size: 13px; }
-  .campo textarea { min-height: 80px; }
-  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: var(--grafite); color: #fff; padding: 14px var(--gutter) calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 12px; align-items: center; justify-content: flex-end; flex-wrap: wrap; z-index: 10; }
-  .barra .msg { margin-right: auto; font-size: 14px; color: var(--grafite-texto); }
-  .barra .btn-escuro { background: #fff; color: var(--tinta); border-color: #fff; }
-  .barra .btn-linha { color: #fff; border-color: #55595d; }
-  .alertas { background: #fbf1e6; border: 1px solid #e6cfae; color: #6b4513; border-radius: 10px; padding: 14px 16px; font-size: 14px; display: grid; gap: 4px; }
-  .entrar { max-width: 380px; margin: 12vh auto; padding: 0 var(--gutter); display: grid; gap: 14px; }
-  .msgs { display: grid; gap: 10px; }
-  .foto-campo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .foto-campo img { width: 96px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--linha); }
-  .foto-campo i { width: 96px; height: 72px; border-radius: 8px; border: 1px dashed var(--linha-forte); display: grid; place-items: center; font-size: 12px; color: var(--suave); font-style: normal; }
-  .msgs article { border: 1px solid var(--linha); border-radius: 10px; padding: 14px; font-size: 14px; display: grid; gap: 4px; }
-  .msgs .linha { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--suave); }
+  html, body { height: 100%; }
+  body { background: #e9eaeb; overflow: hidden; }
+  .app { display: grid; grid-template-columns: 248px minmax(0, 1fr) var(--previa, 520px); grid-template-rows: 64px minmax(0, 1fr); height: 100%; }
+  .app.sem-previa { --previa: 0px; }
+  .app.sem-previa .previa { display: none; }
+
+  /* Barra de cima */
+  .barra-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: var(--grafite); color: #fff; }
+  .barra-top .marca { color: #fff; font-size: 15px; }
+  .barra-top .marca i { background: #fff; color: var(--grafite); width: 30px; height: 30px; font-size: 19px; }
+  .barra-top .marca small { display: block; font-weight: 500; font-size: 11px; color: var(--grafite-texto); letter-spacing: .04em; }
+  .estado { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--grafite-texto); }
+  .estado i { width: 8px; height: 8px; border-radius: 50%; background: #5fb385; }
+  .estado.sujo i { background: #e0a43a; }
+  .bt { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: 10px; font: 600 13px/1 var(--sans); cursor: pointer; border: 1px solid #3c4043; background: transparent; color: #fff; text-decoration: none; transition: background .2s, border-color .2s, color .2s; }
+  .bt:hover { border-color: #8a8f93; }
+  .bt svg { width: 16px; height: 16px; }
+  .bt.cheio { background: #fff; color: var(--tinta); border-color: #fff; }
+  .bt.cheio:hover { background: #dfe1e2; }
+  .bt kbd { font: 600 11px/1 var(--sans); padding: 3px 5px; border-radius: 4px; background: #e9eaeb; color: var(--suave); }
+
+  /* Menu lateral */
+  .lado { background: var(--papel); border-right: 1px solid var(--linha); overflow-y: auto; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .lado h6 { margin: 14px 10px 6px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
+  .lado button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--tinta-2); transition: background .15s, color .15s; }
+  .lado button svg { width: 18px; height: 18px; flex: none; color: var(--suave); }
+  .lado button:hover { background: #ecedee; color: var(--tinta); }
+  .lado button[aria-current="page"] { background: var(--tinta); color: #fff; }
+  .lado button[aria-current="page"] svg { color: #fff; }
+  .lado button:focus-visible { outline: 2px solid var(--tinta); outline-offset: 1px; }
+  .lado .qtd { margin-left: auto; font-size: 11px; font-weight: 700; min-width: 22px; text-align: center; padding: 3px 6px; border-radius: 999px; background: #e3e5e6; color: var(--suave); }
+  .lado button[aria-current="page"] .qtd { background: #34383b; color: #fff; }
+  .lado .qtd.alerta { background: #f3dfc0; color: #7a4a0c; }
+
+  /* Área de edição */
+  .meio { overflow-y: auto; padding: 28px clamp(16px, 3vw, 40px) 80px; }
+  .cab-pag { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .cab-pag h1 { font-size: 28px; }
+  .cab-pag p { color: var(--suave); margin-top: 6px; max-width: 60ch; font-size: 15px; }
+  .grupo { background: var(--branco); border: 1px solid var(--linha); border-radius: 14px; padding: 20px; margin-bottom: 14px; }
+  .grupo > h2 { font-size: 15px; letter-spacing: 0; margin-bottom: 4px; }
+  .grupo > .ajuda-g { color: var(--suave); font-size: 13px; margin-bottom: 16px; }
+  .campos-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 16px; }
+  .campos-g .largo { grid-column: 1 / -1; }
+  .campo label, .campo > span:first-child { font-size: 13px; font-weight: 600; color: var(--tinta-2); }
+  .campo input, .campo textarea { background: #f7f7f7; min-height: 42px; padding: 10px 12px; font-size: 15px; }
+  .campo textarea { min-height: 84px; }
+  .campo .dica-c { font-weight: 400; font-size: 12px; color: var(--suave); }
+  .campo .conta { font-weight: 400; font-size: 11px; color: var(--suave); justify-self: end; margin-top: -2px; }
+
+  /* Itens de lista (médicos, serviços...) */
+  .itens { display: grid; gap: 10px; }
+  .item-c { border: 1px solid var(--linha); border-radius: 12px; background: var(--branco); overflow: hidden; transition: box-shadow .2s, border-color .2s; }
+  .item-c[open] { border-color: var(--linha-forte); box-shadow: 0 6px 20px rgba(18,19,20,.06); }
+  .item-c > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .item-c > summary::-webkit-details-marker { display: none; }
+  .item-c .mini-foto { width: 40px; height: 40px; border-radius: 10px; background: var(--fundo); display: grid; place-items: center; font: italic 400 17px/1 var(--serif); color: var(--suave); overflow: hidden; flex: none; }
+  .item-c .mini-foto img { width: 100%; height: 100%; object-fit: cover; }
+  .item-c .tit { font-weight: 700; font-size: 15px; min-width: 0; }
+  .item-c .tit small { display: block; font-weight: 500; color: var(--suave); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-c .acoes-i { margin-left: auto; display: flex; gap: 4px; }
+  .ic-bt { width: 32px; height: 32px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--suave); display: grid; place-items: center; cursor: pointer; }
+  .ic-bt:hover { background: var(--fundo); color: var(--tinta); border-color: var(--linha); }
+  .ic-bt.perigo:hover { color: var(--vermelho); }
+  .ic-bt svg { width: 16px; height: 16px; }
+  .ic-bt:disabled { opacity: .3; pointer-events: none; }
+  .item-c .corpo-i { padding: 4px 14px 16px; border-top: 1px solid var(--linha); padding-top: 14px; }
+  .aviso-i { grid-column: 1 / -1; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; padding: 10px 12px; border-radius: 10px; background: #fbf1e6; color: #6b4513; }
+  .aviso-i svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+  .adicionar { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; border-radius: 12px; border: 1.5px dashed var(--linha-forte); color: var(--tinta-2); font-weight: 600; font-size: 14px; }
+  .adicionar:hover { border-color: var(--tinta); color: var(--tinta); background: var(--papel); }
+  .adicionar svg { width: 16px; height: 16px; }
+
+  /* Foto */
+  .foto-campo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .foto-campo .quadro { width: 120px; border-radius: 10px; border: 1px solid var(--linha); background: repeating-linear-gradient(45deg, #f2f3f3 0 8px, #e9eaeb 8px 16px); display: grid; place-items: center; overflow: hidden; color: var(--suave); font-size: 12px; }
+  .foto-campo .quadro img { width: 100%; height: 100%; object-fit: cover; }
+  .foto-campo .bts { display: grid; gap: 6px; }
+  .foto-campo .medida { font-size: 12px; color: var(--suave); }
+  .bt-claro { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--linha-forte); background: var(--branco); font: 600 13px/1 var(--sans); color: var(--tinta); cursor: pointer; }
+  .bt-claro:hover { border-color: var(--tinta); }
+  .bt-claro svg { width: 15px; height: 15px; }
+
+  /* Dias da semana */
+  .dias { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dias button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--linha-forte); background: var(--branco); font: 700 13px/1 var(--sans); color: var(--suave); cursor: pointer; }
+  .dias button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+
+  /* Visão geral */
+  .cards-v { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .card-v { background: var(--branco); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; cursor: pointer; transition: border-color .2s, transform .2s; text-align: left; font: inherit; color: inherit; }
+  .card-v:hover { border-color: var(--tinta); transform: translateY(-2px); }
+  .card-v b { display: block; font-size: 30px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .card-v span { font-size: 13px; color: var(--suave); }
+  .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .checklist li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 4px; border-bottom: 1px solid var(--linha); font-size: 14px; }
+  .checklist li:last-child { border-bottom: 0; }
+  .checklist .st { width: 20px; height: 20px; border-radius: 50%; flex: none; display: grid; place-items: center; margin-top: 1px; }
+  .checklist .st svg { width: 12px; height: 12px; }
+  .checklist .feito .st { background: #e3f0e8; color: var(--verde); }
+  .checklist .pend .st { background: #f6e6cf; color: #8a5a12; }
+  .checklist button { all: unset; cursor: pointer; margin-left: auto; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+  /* Mensagens */
+  .msg-c { border: 1px solid var(--linha); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; background: var(--branco); }
+  .msg-c .linha { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--suave); }
+  .msg-c b { color: var(--tinta); font-size: 15px; }
+  .msg-c p { font-size: 15px; white-space: pre-wrap; }
+  .msg-c .acoes-m { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+  .vazio-e { text-align: center; padding: 36px 16px; color: var(--suave); font-size: 14px; border: 1.5px dashed var(--linha); border-radius: 14px; }
+
+  /* Prévia */
+  .previa { border-left: 1px solid var(--linha); background: #dcdedf; display: flex; flex-direction: column; min-width: 0; }
+  .previa-top { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--linha); background: var(--papel); }
+  .previa-top span { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); margin-right: auto; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 9px; background: #e3e5e6; }
+  .seg button { border: 0; background: transparent; font: 600 12px/1 var(--sans); padding: 7px 10px; border-radius: 7px; cursor: pointer; color: var(--suave); }
+  .seg button[aria-pressed="true"] { background: #fff; color: var(--tinta); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .tela { flex: 1; overflow: hidden auto; padding: 14px; }
+  .tela iframe { display: block; border: 0; background: #fff; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.12); width: 1280px; height: 1600px; transform-origin: 0 0; }
+  .tela.celular iframe { width: 375px; height: 760px; border-radius: 26px; border: 8px solid #1b1d1f; margin: 0 auto; transform: none !important; }
+
+  /* Aviso que aparece e some */
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; background: var(--tinta); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.2); transition: opacity .25s, transform .25s; pointer-events: none; z-index: 99; max-width: calc(100% - 32px); }
+  .toast.mostra { opacity: 1; transform: translate(-50%, 0); }
+  .toast.erro { background: var(--vermelho); }
+
+  /* Entrar */
+  .entrar-tela { position: fixed; inset: 0; display: grid; place-items: center; background: var(--fundo); padding: 16px; overflow-y: auto; }
+  .entrar { width: 100%; max-width: 400px; background: var(--branco); border: 1px solid var(--linha); border-radius: 18px; padding: 32px; display: grid; gap: 16px; box-shadow: 0 20px 50px rgba(18,19,20,.08); }
+  .entrar .marca { font-size: 16px; }
+  .entrar h1 { font-size: 26px; }
+
+  .so-celular { display: none; }
+  @media (max-width: 1280px) { .app { --previa: 420px; } .tela iframe { width: 1280px; } }
+  @media (max-width: 1100px) { .app { grid-template-columns: 220px minmax(0, 1fr); } .previa { display: none; } .app.abre-previa .previa { display: flex; position: fixed; inset: 64px 0 0 auto; width: min(480px, 100%); z-index: 20; box-shadow: -10px 0 30px rgba(0,0,0,.15); } }
+  @media (max-width: 760px) {
+    body { overflow: auto; }
+    .app { grid-template-columns: 1fr; grid-template-rows: 64px auto 1fr; height: auto; min-height: 100%; }
+    .lado { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--linha); padding: 8px; position: sticky; top: 0; z-index: 5; scrollbar-width: none; }
+    .lado h6 { display: none; }
+    .lado button { white-space: nowrap; flex: none; }
+    .meio { overflow: visible; }
+    .barra-top .marca small, .bt .rotulo-bt, .bt kbd { display: none; }
+    .so-celular { display: inline-flex; }
+  }
 </style>
 </head>
 <body>
-<form class="entrar" id="entrar" hidden>
-  <h1 id="t-entrar">Editar site</h1>
-  <p style="color:var(--suave)" id="dica-entrar">Digite a senha que você criou no primeiro acesso.</p>
-  <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password"></div>
-  <div class="campo" id="campo-senha2" hidden><label for="senha2">Repita a senha</label><input id="senha2" type="password" autocomplete="new-password"></div>
-  <p class="erro" id="erro-entrar" role="alert" style="color:var(--vermelho);font-weight:600"></p>
-  <button class="btn btn-escuro" id="bt-entrar">Entrar</button>
-  <p style="color:var(--suave);font-size:13px" id="esqueci">Esqueceu? Apague o arquivo <b>.senha</b> na pasta do site, reinicie o <b>node server.js</b> e crie outra.</p>
-</form>
-<main class="ed" id="ed" hidden>
-  <h1>Editar site</h1>
-  <p>Mude os textos e clique em <b>Salvar</b>. O site já abre com as mudanças. A versão anterior fica em <b>dados.anterior.js</b>.</p>
-  <div id="campos"></div>
-  <details class="bloco"><summary>Mensagens do formulário <span id="qtd-msgs"></span></summary><div class="corpo"><p style="color:var(--suave);font-size:14px">São apagadas sozinhas depois de 12 meses (LGPD). Apague antes quando não precisar mais.</p><div class="msgs" id="msgs"></div></div></details>
-</main>
-<div class="barra" id="barra" hidden><span class="msg" id="estado">Sem mudanças</span><a class="btn btn-linha mini" href="index.html" target="_blank">Ver site</a><button class="btn btn-escuro" id="salvar">Salvar</button></div>
+<div class="entrar-tela" id="entrar-tela" hidden>
+  <form class="entrar" id="entrar">
+    <span class="marca"><i aria-hidden="true">P</i>Painel do site</span>
+    <h1 id="t-entrar">Entrar</h1>
+    <p style="color:var(--suave);font-size:14px" id="dica-entrar">Digite a senha do editor.</p>
+    <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password"></div>
+    <div class="campo" id="campo-senha2" hidden><label for="senha2">Repita a senha</label><input id="senha2" type="password" autocomplete="new-password"></div>
+    <p class="erro" id="erro-entrar" role="alert" style="color:var(--vermelho);font-weight:600;font-size:14px"></p>
+    <button class="btn btn-escuro" id="bt-entrar">Entrar</button>
+    <p style="color:var(--suave);font-size:12px" id="esqueci">Esqueceu? Apague o arquivo <b>.senha</b> na pasta do site, reinicie o servidor e crie outra no computador.</p>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <header class="barra-top">
+    <span class="marca"><i aria-hidden="true" id="letra">C</i><span><span id="nome-top">Clínica</span><small>Painel do site</small></span></span>
+    <span class="estado" id="estado" role="status"><i></i><span>Tudo salvo</span></span>
+    <button class="bt" id="bt-previa" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="rotulo-bt">Prévia</span></button>
+    <a class="bt" href="index.html" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="rotulo-bt">Abrir site</span></a>
+    <button class="bt cheio" id="salvar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Salvar <kbd>Ctrl S</kbd></button>
+  </header>
+  <nav class="lado" id="lado" aria-label="Seções do painel"></nav>
+  <main class="meio" id="meio"></main>
+  <aside class="previa" aria-label="Prévia do site">
+    <div class="previa-top"><span>Prévia ao vivo</span>
+      <div class="seg" role="group" aria-label="Tamanho da prévia"><button type="button" data-tela="pc" aria-pressed="true">Computador</button><button type="button" data-tela="celular" aria-pressed="false">Celular</button></div>
+    </div>
+    <div class="tela" id="tela"><iframe id="frame" title="Prévia do site" src="index.html?previa"></iframe></div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const W = structuredClone(window.DADOS);
-const $ = s => document.querySelector(s);
+window.__PREVIA__ = W; // a prévia (index.html?previa) lê daqui, então mostra as mudanças antes de salvar
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const NOMES = {
-  clinica: 'Clínica', diretorTecnico: 'Diretor técnico (aparece no rodapé, exigência do CFM)', numeros: 'Números do topo (ex.: 15+ profissionais)', horarios: 'Horários', agendamento: 'Agendamento',
-  medicos: 'Médicos', outrosProfissionais: 'Outros profissionais (nutricionista, enfermeiro...)', servicos: 'Serviços de clínica geral', estetica: 'Procedimentos estéticos', convenios: 'Convênios (um por linha)',
-  perguntas: 'Perguntas frequentes', privacidade: 'Privacidade (LGPD)', analytics: 'Estatística de visitas (opcional)',
-  nome: 'Nome', chamada: 'Frase principal (a última palavra fica em itálico)', descricao: 'Descrição curta', razaoSocial: 'Razão social', cnpj: 'CNPJ', endereco: 'Endereço', bairroCidade: 'Bairro e cidade/UF', cep: 'CEP',
-  telefone: 'Telefone', whatsapp: 'WhatsApp (só números, com 55 e DDD)', email: 'E-mail', linkMapa: 'Link do mapa (Google Maps)', crm: 'CRM (número)', uf: 'UF do CRM', valor: 'Valor', rotulo: 'Texto',
-  dias: 'Dias (como aparece)', diasDaSemana: 'Dias da semana em número (0 dom, 1 seg ... 6 sáb), separados por vírgula', abre: 'Abre', fecha: 'Fecha', linkSistema: 'Link do sistema de agendamento (vazio = WhatsApp)',
-  mensagemWhatsApp: 'Mensagem inicial do WhatsApp (neutra, sem dado de saúde)', funcao: 'Função (ex.: Diretor técnico)', especialidade: 'Especialidade (só aparece com RQE)', rqe: 'RQE', bio: 'Mini-bio (só fatos)', foto: 'Foto', fotoRecepcao: 'Foto da recepção (aparece no topo do site)', textos: 'Textos das seções (a última palavra dos títulos fica em itálico)', caminhos: 'Por onde começar (opções do guia)',
-  opcao: 'Opção', explica: 'Explicação', area: 'Área (igual à especialidade do médico, ou Clínica geral)', agendar: 'Texto do agendamento', rotuloTopo: 'Linha acima da frase principal',
-  comecarRotulo: 'Por onde começar: rótulo', comecarTitulo: 'Por onde começar: título', comecarTexto: 'Por onde começar: texto', servicosRotulo: 'Serviços: rótulo', servicosTitulo: 'Serviços: título', servicosTexto: 'Serviços: texto',
-  abaClinica: 'Nome da aba 1', abaEstetica: 'Nome da aba 2', equipeRotulo: 'Equipe: rótulo', equipeTitulo: 'Equipe: título', equipeTexto: 'Equipe: texto', conveniosRotulo: 'Convênios: rótulo', conveniosTitulo: 'Convênios: título',
-  conveniosTexto: 'Convênios: texto', duvidasRotulo: 'Dúvidas: rótulo', duvidasTitulo: 'Dúvidas: título', contatoRotulo: 'Contato: rótulo', contatoTitulo: 'Contato: título', contatoTexto: 'Contato: texto',
-  profissao: 'Profissão', conselho: 'Conselho (ex.: CRN-3)', registro: 'Nº do registro', titulo: 'Título', texto: 'Texto', quemRealiza: 'Quem realiza', pergunta: 'Pergunta', resposta: 'Resposta',
-  encarregadoNome: 'Encarregado de dados (DPO)', encarregadoEmail: 'E-mail do encarregado', prazoRetencaoMeses: 'Meses que as mensagens ficam guardadas', atualizadoEm: 'Data da última atualização das políticas', scriptUrl: 'Endereço do script (deixe vazio se não usar)'
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  geral: svg('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+  clinica: svg('<path d="M3 21h18M5 21V7l7-4 7 4v14M10 21v-5h4v5M12 8v4M10 10h4"/>'),
+  textos: svg('<path d="M4 7V5h16v2M9 19h6M12 5v14"/>'),
+  horarios: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  medicos: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  servicos: svg('<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>'),
+  estetica: svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'),
+  guia: svg('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
+  convenios: svg('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'),
+  privacidade: svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+  msgs: svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/>'),
+  sobe: svg('<path d="M6 15l6-6 6 6"/>'), desce: svg('<path d="M6 9l6 6 6-6"/>'), copia: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
+  lixo: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'), mais: svg('<path d="M12 5v14M5 12h14"/>'), foto: svg('<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/>'),
+  ok: svg('<path d="M5 12l4 4 10-10"/>'), alerta: svg('<path d="M12 8v5M12 16.5v.01"/>'), info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>')
 };
-const LONGOS = /^(texto|bio|descricao|resposta|chamada|explica|\w+Texto)$/;
-const FOTO = /^(foto|fotoRecepcao)$/;
-const nome = k => NOMES[k] || k;
-const pega = p => p.split('.').reduce((o, k) => o[k], W);
+
+/* Como cada campo aparece: rótulo, ajuda, tipo */
+const C = {
+  nome: ['Nome'], 'clinica.nome': ['Nome da clínica'], 'diretorTecnico.nome': ['Nome do diretor técnico'], chamada: ['Frase principal', 'A última palavra sai em itálico.', 'longo'], descricao: ['Descrição curta', 'Aparece abaixo da frase principal e no rodapé.', 'longo'],
+  fotoRecepcao: ['Foto da recepção', '', 'foto', '4:5 em pé · 1200 × 1500 px'], razaoSocial: ['Razão social'], cnpj: ['CNPJ'], endereco: ['Endereço'], bairroCidade: ['Bairro e cidade/UF'], cep: ['CEP'],
+  telefone: ['Telefone fixo'], whatsapp: ['WhatsApp', 'Só números, com 55 e DDD. Ex.: 5511912345678'], email: ['E-mail'], linkMapa: ['Link do Google Maps', 'Abra o endereço no Google Maps, clique em Compartilhar e cole o link.', 'largo'],
+  crm: ['CRM (número)'], uf: ['UF do CRM'], valor: ['Número', 'Ex.: 15+'], rotulo: ['Texto embaixo'],
+  dias: ['Como aparece', 'Ex.: Segunda a sexta'], diasDaSemana: ['Dias', '', 'dias'], abre: ['Abre', '', 'hora'], fecha: ['Fecha', '', 'hora'],
+  linkSistema: ['Link do sistema de agendamento', 'Deixe vazio para usar o WhatsApp.', 'largo'], mensagemWhatsApp: ['Mensagem inicial do WhatsApp', 'Neutra, sem nada de saúde.', 'largo'],
+  funcao: ['Função', 'Ex.: Diretor técnico'], especialidade: ['Especialidade', 'Só aparece no site se tiver RQE.'], rqe: ['RQE'], bio: ['Mini-bio', 'Só fatos: formação, área de atuação.', 'longo'], foto: ['Foto', '', 'foto', 'quadrada · 1000 × 1000 px'],
+  profissao: ['Profissão'], conselho: ['Conselho', 'Ex.: CRN-3'], registro: ['Nº do registro'], titulo: ['Título'], texto: ['Texto', '', 'longo'], quemRealiza: ['Quem realiza', 'Obrigatório informar (CFM).'],
+  pergunta: ['Pergunta', '', 'largo'], resposta: ['Resposta', '', 'longo'], opcao: ['Opção'], explica: ['Explicação', '', 'longo'], area: ['Área', 'Igual à especialidade dos médicos, ou "Clínica geral".'], agendar: ['Texto do agendamento', 'Vai na mensagem do WhatsApp.'],
+  encarregadoNome: ['Encarregado de dados (DPO)', 'Pessoa responsável pelos dados pessoais (LGPD).'], encarregadoEmail: ['E-mail do encarregado'], prazoRetencaoMeses: ['Meses que as mensagens ficam guardadas'], atualizadoEm: ['Data das políticas', 'Ex.: 11/11/2026'],
+  scriptUrl: ['Script de estatística', 'Deixe vazio se não usar. Ao preencher, o aviso de cookies passa a aparecer.', 'largo'],
+  rotuloTopo: ['Linha acima da frase principal', 'Ex.: Clínica geral · Estética · Centro, São Paulo/SP', 'largo'], abaClinica: ['Nome da aba 1'], abaEstetica: ['Nome da aba 2']
+};
+const rotuloAuto = k => { const m = k.match(/^(comecar|servicos|equipe|convenios|duvidas|contato)(Rotulo|Titulo|Texto)$/); if (!m) return null;
+  const s = { comecar: 'Por onde começar', servicos: 'Serviços', equipe: 'Equipe', convenios: 'Convênios', duvidas: 'Dúvidas', contato: 'Contato' }[m[1]];
+  return [`${s}: ${{ Rotulo: 'rótulo', Titulo: 'título', Texto: 'texto' }[m[2]]}`, m[2] === 'Titulo' ? 'A última palavra sai em itálico.' : '', m[2] === 'Texto' ? 'longo' : ''];
+};
+const cfg = (k, p = '') => C[p.replace(/\.\d+\./, '.')] || C[k] || rotuloAuto(k) || [k];
+
+/* Páginas do painel */
+const PAGS = [
+  { id: 'geral', t: 'Visão geral', d: 'O que falta antes de publicar e o que chegou pelo site.' },
+  { grupo: 'Conteúdo' },
+  { id: 'clinica', t: 'Clínica', d: 'Nome, contato, endereço e dados legais que aparecem no rodapé.', blocos: [['Identidade', 'clinica', ['nome', 'chamada', 'descricao', 'fotoRecepcao']], ['Contato e endereço', 'clinica', ['telefone', 'whatsapp', 'email', 'endereco', 'bairroCidade', 'cep', 'linkMapa']], ['Dados legais', 'clinica', ['razaoSocial', 'cnpj'], 'Obrigatórios no rodapé (CFM e Código do Consumidor).'], ['Diretor técnico médico', 'diretorTecnico', null, 'Aparece no rodapé de todas as páginas (exigência do CFM).']] },
+  { id: 'textos', t: 'Topo e textos', d: 'Números do topo e os títulos e textos de cada seção.', blocos: [['Números do topo', 'numeros', 'lista'], ['Textos das seções', 'textos', null]] },
+  { id: 'horarios', t: 'Horários', d: 'Quando a clínica atende e como o paciente agenda.', blocos: [['Horários de atendimento', 'horarios', 'lista'], ['Agendamento', 'agendamento', null]] },
+  { id: 'medicos', t: 'Equipe', d: 'Médicos e outros profissionais. Especialidade só aparece com RQE.', blocos: [['Médicos', 'medicos', 'lista'], ['Outros profissionais', 'outrosProfissionais', 'lista', 'Nutricionista, enfermeiro, fisioterapeuta... sempre com o conselho.']] },
+  { id: 'servicos', t: 'Serviços', d: 'Aba "Clínica geral" do site.', blocos: [['Serviços de clínica geral', 'servicos', 'lista']] },
+  { id: 'estetica', t: 'Estética', d: 'Aba "Estética". O aviso de que os resultados variam é fixo (CFM).', blocos: [['Procedimentos estéticos', 'estetica', 'lista']] },
+  { id: 'guia', t: 'Por onde começar', d: 'As opções do bloco "O que você procura?".', blocos: [['Opções', 'caminhos', 'lista']] },
+  { id: 'convenios', t: 'Convênios e dúvidas', d: 'Planos aceitos e perguntas frequentes.', blocos: [['Convênios', 'convenios', 'tags'], ['Perguntas frequentes', 'perguntas', 'lista']] },
+  { grupo: 'Sistema' },
+  { id: 'privacidade', t: 'Privacidade', d: 'Dados usados nas páginas de privacidade e cookies (LGPD).', blocos: [['LGPD', 'privacidade', null], ['Estatística de visitas', 'analytics', null]] },
+  { id: 'msgs', t: 'Mensagens', d: 'O que chegou pelo formulário. Apagadas sozinhas depois de 12 meses (LGPD).' }
+];
+const ICONE_PAG = { geral: 'geral', clinica: 'clinica', textos: 'textos', horarios: 'horarios', medicos: 'medicos', servicos: 'servicos', estetica: 'estetica', guia: 'guia', convenios: 'convenios', privacidade: 'privacidade', msgs: 'msgs' };
+const tituloItem = (k, it) => ({ medicos: [it.nome, it.especialidade && it.rqe ? `${it.especialidade} · RQE ${it.rqe}` : `CRM/${it.uf || '?'} ${it.crm || '?'}`], outrosProfissionais: [it.nome, `${it.profissao || ''} ${it.conselho || ''}`], numeros: [it.valor, it.rotulo], horarios: [it.dias, `${it.abre} às ${it.fecha}`], servicos: [it.titulo, it.texto], estetica: [it.titulo, it.quemRealiza], caminhos: [it.opcao, it.area], perguntas: [it.pergunta, it.resposta] }[k] || [Object.values(it)[0], '']);
+const ADD = { medicos: 'Adicionar médico', outrosProfissionais: 'Adicionar profissional', numeros: 'Adicionar número', horarios: 'Adicionar horário', servicos: 'Adicionar serviço', estetica: 'Adicionar procedimento', caminhos: 'Adicionar opção', perguntas: 'Adicionar pergunta' };
+
+const pega = p => p.split('.').reduce((o, k) => o?.[k], W);
 const poe = (p, v) => { const ks = p.split('.'), u = ks.pop(); ks.reduce((o, k) => o[k], W)[u] = v; };
 const vazio = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? 0 : '']));
 
+/* Campos */
+const DIAS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'], DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 function campo(p, k, v) {
-  const id = 'c-' + p.replace(/\./g, '-');
-  if (Array.isArray(v) && v.every(x => typeof x === 'string')) return `<div class="campo largo"><label for="${id}">${esc(nome(k))}</label><textarea id="${id}" data-lista="${p}">${esc(v.join('\n'))}</textarea></div>`;
-  if (FOTO.test(k)) return `<div class="campo largo"><span>${esc(nome(k))}</span><div class="foto-campo">${v ? `<img src="${esc(v)}" alt="">` : '<i>sem foto</i>'}<label class="btn btn-linha mini">Enviar foto<input type="file" accept="image/*" data-foto="${p}" hidden></label>${v ? `<button type="button" class="btn btn-linha mini" data-tirafoto="${p}">Tirar</button>` : ''}</div></div>`;
-  const t = typeof v === 'number' ? 'number' : 'text';
-  return LONGOS.test(k) ? `<div class="campo largo"><label for="${id}">${esc(nome(k))}</label><textarea id="${id}" data-p="${p}">${esc(v)}</textarea></div>`
-    : `<div class="campo"><label for="${id}">${esc(nome(k))}</label><input id="${id}" type="${t}" data-p="${p}" value="${esc(v)}"></div>`;
+  const [rot, ajuda = '', tipo = '', medida = ''] = cfg(k, p), id = 'c-' + p.replace(/\./g, '-');
+  const dica = ajuda ? `<span class="dica-c">${esc(ajuda)}</span>` : '';
+  if (tipo === 'foto') { const quadrado = k === 'foto';
+    return `<div class="campo largo"><span>${esc(rot)}</span><div class="foto-campo"><div class="quadro" style="aspect-ratio:${quadrado ? '1/1' : '4/5'}">${v ? `<img src="${esc(v)}" alt="">` : 'sem foto'}</div>
+      <div class="bts"><label class="bt-claro">${IC.foto}${v ? 'Trocar foto' : 'Enviar foto'}<input type="file" accept="image/*" data-foto="${p}" hidden></label>${v ? `<button type="button" class="bt-claro" data-tirafoto="${p}">${IC.lixo}Tirar</button>` : ''}<span class="medida">Corte ideal: ${esc(medida)}</span></div></div></div>`; }
+  if (tipo === 'dias') { const sel = String(v).split(',').filter(Boolean).map(Number);
+    return `<div class="campo largo"><span>${esc(rot)}</span><div class="dias" data-dias="${p}">${DIAS.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${sel.includes(i)}" aria-label="${DIAS_NOME[i]}">${d}</button>`).join('')}</div></div>`; }
+  const largo = tipo === 'longo' || tipo === 'largo' ? ' largo' : '';
+  if (tipo === 'longo') return `<div class="campo${largo}"><label for="${id}">${esc(rot)}</label>${dica}<textarea id="${id}" data-p="${p}" rows="3">${esc(v)}</textarea></div>`;
+  const t = tipo === 'hora' ? 'time' : typeof v === 'number' ? 'number' : k.toLowerCase().includes('email') ? 'email' : 'text';
+  return `<div class="campo${largo}"><label for="${id}">${esc(rot)}</label>${dica}<input id="${id}" type="${t}" data-p="${p}" value="${esc(v)}"></div>`;
+}
+const avisosMedico = m => [!m.crm && 'Sem CRM: obrigatório para aparecer no site.', m.especialidade && !m.rqe && 'Especialidade sem RQE não aparece no site (regra do CFM). O cartão mostra só "Médico(a)".'].filter(Boolean);
+function lista(k) {
+  const l = W[k] || [];
+  return `<div class="itens">${l.map((it, i) => { const [a, b] = tituloItem(k, it), av = k === 'medicos' ? avisosMedico(it) : [];
+    const mini = k === 'medicos' ? `<span class="mini-foto">${it.foto ? `<img src="${esc(it.foto)}" alt="">` : esc(String(it.nome || '?').replace(/^(Dra?\.?)\s+/i, '').split(/\s+/).map(x => x[0]).slice(0, 2).join(''))}</span>` : '';
+    return `<details class="item-c" data-item="${k}.${i}"><summary>${mini}<span class="tit">${esc(a || 'Novo item')}<small>${esc(b || '')}</small></span>
+      <span class="acoes-i">${av.length ? `<span class="ic-bt" title="${esc(av.join(' '))}" style="color:#a0620f">${IC.alerta}</span>` : ''}<button type="button" class="ic-bt" data-mover="${k}.${i}.-1" aria-label="Subir" ${i === 0 ? 'disabled' : ''}>${IC.sobe}</button><button type="button" class="ic-bt" data-mover="${k}.${i}.1" aria-label="Descer" ${i === l.length - 1 ? 'disabled' : ''}>${IC.desce}</button><button type="button" class="ic-bt" data-dup="${k}.${i}" aria-label="Duplicar">${IC.copia}</button><button type="button" class="ic-bt perigo" data-tira="${k}.${i}" aria-label="Remover">${IC.lixo}</button></span></summary>
+      <div class="corpo-i"><div class="campos-g">${av.map(x => `<div class="aviso-i">${IC.info}${esc(x)}</div>`).join('')}${Object.entries(it).map(([kk, vv]) => campo(`${k}.${i}.${kk}`, kk, vv)).join('')}</div></div></details>`; }).join('')}
+    <button type="button" class="adicionar" data-poe="${k}">${IC.mais}${ADD[k] || 'Adicionar'}</button></div>`;
+}
+function bloco([titulo, chave, modo, ajuda]) {
+  let corpo;
+  if (modo === 'lista') corpo = lista(chave);
+  else if (modo === 'tags') corpo = `<div class="campo"><textarea data-lista="${chave}" rows="5">${esc((W[chave] || []).join('\n'))}</textarea><span class="dica-c">Um por linha.</span></div>`;
+  else { const obj = W[chave] || {}, ks = Array.isArray(modo) ? modo : Object.keys(obj); corpo = `<div class="campos-g">${ks.map(k => campo(`${chave}.${k}`, k, obj[k] ?? '')).join('')}</div>`; }
+  return `<section class="grupo"><h2>${esc(titulo)}</h2>${ajuda ? `<p class="ajuda-g">${esc(ajuda)}</p>` : '<div style="height:12px"></div>'}${corpo}</section>`;
+}
+
+/* Conferência antes de publicar */
+const PROIBIDOS = ['garantid', 'o melhor', 'a melhor', 'melhores', 'número 1', 'nº 1', 'único', 'única', 'sem dor', 'sem risco', '100%', 'definitivo', 'promoção', 'desconto', 'imperdível', 'últimas vagas', 'milagr', 'revolucionári', 'excelência', 'verificado'];
+function conferencia() {
+  const txt = JSON.stringify(W).toLowerCase(), proib = PROIBIDOS.filter(t => txt.includes(t));
+  const semCrm = W.medicos.filter(m => !m.crm).length, semRqe = W.medicos.filter(m => m.especialidade && !m.rqe).length;
+  const preencher = (JSON.stringify(W).match(/\[PREENCHER\]/gi) || []).length;
+  return [
+    [!preencher, preencher ? `${preencher} campo(s) ainda com [PREENCHER]` : 'Nenhum campo [PREENCHER]', 'clinica'],
+    [W.diretorTecnico.nome && W.diretorTecnico.crm && !/PREENCHER/i.test(W.diretorTecnico.crm), 'Diretor técnico com nome e CRM (CFM)', 'clinica'],
+    [W.clinica.cnpj && !/PREENCHER/i.test(W.clinica.cnpj), 'CNPJ no rodapé', 'clinica'],
+    [!semCrm, semCrm ? `${semCrm} médico(s) sem CRM` : 'Todos os médicos com CRM', 'medicos'],
+    [!semRqe, semRqe ? `${semRqe} especialidade(s) sem RQE (não aparecem)` : 'Especialidades com RQE', 'medicos'],
+    [!proib.length, proib.length ? `Palavras proibidas pelo CFM: ${proib.join(', ')}` : 'Sem promessa de resultado, superlativo ou promoção', 'textos'],
+    [W.privacidade.encarregadoNome && !/PREENCHER/i.test(W.privacidade.encarregadoNome), 'Encarregado de dados (DPO) nomeado (LGPD)', 'privacidade'],
+    [!!W.clinica.fotoRecepcao, 'Foto da recepção', 'clinica'],
+    [W.estetica.every(e => e.quemRealiza), 'Todo procedimento estético diz quem realiza', 'estetica']
+  ];
+}
+
+/* Desenho */
+let pag = (location.hash.slice(1) && PAGS.some(p => p.id === location.hash.slice(1))) ? location.hash.slice(1) : 'geral', mensagens = [];
+function menu() {
+  const falta = conferencia().filter(c => !c[0]).length;
+  const qtd = { geral: falta ? [falta, 'alerta'] : null, medicos: [W.medicos.length], servicos: [W.servicos.length], estetica: [W.estetica.length], guia: [(W.caminhos || []).length], convenios: [W.convenios.length], msgs: mensagens.length ? [mensagens.length, 'alerta'] : null };
+  $('#lado').innerHTML = PAGS.map(p => p.grupo ? `<h6>${p.grupo}</h6>` : `<button type="button" data-pag="${p.id}" ${p.id === pag ? 'aria-current="page"' : ''}>${IC[ICONE_PAG[p.id]]}${esc(p.t)}${qtd[p.id] ? `<span class="qtd ${qtd[p.id][1] || ''}">${qtd[p.id][0]}</span>` : ''}</button>`).join('');
+  $('#nome-top').textContent = W.clinica.nome; $('#letra').textContent = (W.clinica.nome.replace(/^Cl[ií]nica\s+/i, '')[0] || 'C');
 }
 function desenha() {
-  const abertos = [...document.querySelectorAll('.bloco[open][data-b]')].map(d => d.dataset.b);
-  $('#campos').innerHTML = Object.entries(W).map(([k, v]) => {
-    let corpo;
-    if (Array.isArray(v) && v.length && typeof v[0] === 'object') corpo = v.map((it, i) => `<div class="item"><div class="topo-item">${i + 1}. ${esc(it.nome || it.titulo || it.pergunta || it.dias || it.valor || '')}<button type="button" class="btn btn-linha mini" data-tira="${k}.${i}">Remover</button></div>${Object.entries(it).map(([kk, vv]) => campo(`${k}.${i}.${kk}`, kk, vv)).join('')}</div>`).join('') + `<button type="button" class="btn btn-linha mini" data-poe="${k}" style="justify-self:start">Adicionar</button>`;
-    else if (Array.isArray(v)) corpo = campo(k, k, v);
-    else corpo = `<div class="item">${Object.entries(v).map(([kk, vv]) => campo(`${k}.${kk}`, kk, vv)).join('')}</div>`;
-    return `<details class="bloco" data-b="${k}" ${abertos.includes(k) ? 'open' : ''}><summary>${esc(nome(k))}</summary><div class="corpo">${corpo}</div></details>`;
-  }).join('');
-  confere();
+  const p = PAGS.find(x => x.id === pag), abertos = $$('.item-c[open]').map(d => d.dataset.item), rolagem = $('#meio').scrollTop;
+  let html = `<div class="cab-pag"><div><h1>${esc(p.t)}</h1><p>${esc(p.d)}</p></div></div>`;
+  if (pag === 'geral') {
+    const cf = conferencia();
+    html += `<div class="cards-v">${[['medicos', W.medicos.length, 'médicos'], ['servicos', W.servicos.length, 'serviços'], ['estetica', W.estetica.length, 'procedimentos estéticos'], ['convenios', W.convenios.length, 'convênios'], ['msgs', mensagens.length, 'mensagens']].map(([id, n, t]) => `<button type="button" class="card-v" data-pag="${id}"><b>${n}</b><span>${t}</span></button>`).join('')}</div>
+      <section class="grupo"><h2>Antes de publicar</h2><p class="ajuda-g">${cf.filter(c => !c[0]).length ? 'Itens que ainda faltam para o site ficar dentro das regras do CFM e da LGPD.' : 'Tudo certo. Ainda assim, peça a revisão de um advogado antes de publicar.'}</p>
+      <ul class="checklist">${cf.map(([ok, t, ir]) => `<li class="${ok ? 'feito' : 'pend'}"><span class="st">${ok ? IC.ok : IC.alerta}</span><span>${esc(t)}</span>${ok ? '' : `<button type="button" data-pag="${ir}">Resolver</button>`}</li>`).join('')}</ul></section>
+      <section class="grupo"><h2>Últimas mensagens</h2><div style="height:12px"></div>${mensagens.length ? `<div class="itens">${mensagens.slice(0, 3).map(cartaoMsg).join('')}</div><button type="button" class="bt-claro" data-pag="msgs" style="margin-top:12px">Ver todas</button>` : '<div class="vazio-e">Nenhuma mensagem ainda.</div>'}</section>`;
+  } else if (pag === 'msgs') html += mensagens.length ? `<div class="itens">${mensagens.map(cartaoMsg).join('')}</div>` : '<div class="vazio-e">Nenhuma mensagem ainda. Elas aparecem aqui quando alguém usa o formulário de contato do site.</div>';
+  else html += p.blocos.map(bloco).join('');
+  $('#meio').innerHTML = html;
+  abertos.forEach(k => { const d = $(`.item-c[data-item="${k}"]`); if (d) d.open = true; });
+  $('#meio').scrollTop = rolagem;
+  menu();
 }
-const PROIBIDOS = ['garantid', 'o melhor', 'a melhor', 'melhores', 'número 1', 'nº 1', 'único', 'única', 'sem dor', 'sem risco', '100%', 'definitivo', 'promoção', 'desconto', 'imperdível', 'últimas vagas', 'milagr', 'revolucionári', 'excelência', 'verificado'];
-function confere() {
-  const avisos = [], txt = JSON.stringify(W).toLowerCase();
-  PROIBIDOS.forEach(t => txt.includes(t) && avisos.push(`O texto tem "${t}". O CFM proíbe promessa de resultado, superlativo e promoção.`));
-  W.medicos.forEach(m => { if (!m.crm) avisos.push(`${m.nome || 'Médico'} está sem CRM.`); if (m.especialidade && !m.rqe) avisos.push(`${m.nome}: especialidade sem RQE não aparece no site (regra do CFM).`); });
-  if (!W.diretorTecnico.nome || !W.diretorTecnico.crm) avisos.push('Falta nome ou CRM do diretor técnico.');
-  if (/\[PREENCHER\]/.test(txt.toUpperCase())) avisos.push('Ainda há campos [PREENCHER].');
-  let el = $('#alertas'); if (!el) { el = document.createElement('div'); el.id = 'alertas'; el.className = 'alertas'; $('#campos').before(el); }
-  el.hidden = !avisos.length; el.innerHTML = '<b>Antes de publicar:</b>' + [...new Set(avisos)].map(a => `<span>· ${esc(a)}</span>`).join('');
-}
-let mudou = false;
-const marca = () => { mudou = true; $('#estado').textContent = 'Mudanças não salvas'; confere(); };
+const zapDe = c => { const n = String(c).replace(/\D/g, ''); return n.length >= 10 && !c.includes('@') ? `https://wa.me/${n.length <= 11 ? '55' + n : n}` : ''; };
+const cartaoMsg = m => `<article class="msg-c"><div class="linha"><b>${esc(m.nome)}</b><span>${new Date(m.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span></div><span style="font-size:14px;color:var(--tinta-2)">${esc(m.contato)}</span><p>${esc(m.mensagem)}</p>
+  <div class="acoes-m">${zapDe(m.contato) ? `<a class="bt-claro" href="${zapDe(m.contato)}" target="_blank" rel="noopener">${IC.msgs}Responder no WhatsApp</a>` : m.contato.includes('@') ? `<a class="bt-claro" href="mailto:${esc(m.contato)}">${IC.msgs}Responder por e-mail</a>` : ''}<button type="button" class="bt-claro" data-apaga="${esc(m.id)}">${IC.lixo}Apagar</button></div></article>`;
+function irPara(id) { pag = id; history.replaceState(null, '', '#' + id); $('#meio').scrollTop = 0; desenha(); }
+
+/* Prévia ao vivo */
+let tPrevia;
+const atualizaPrevia = () => { clearTimeout(tPrevia); tPrevia = setTimeout(() => { const f = $('#frame'); try { const y = f.contentWindow.scrollY; f.contentWindow.location.reload(); f.onload = () => { try { f.contentWindow.scrollTo(0, y); } catch {} ajustaFrame(); }; } catch {} }, 450); };
+function ajustaFrame() { const tela = $('#tela'), f = $('#frame'); if (!tela || tela.classList.contains('celular')) { f.style.marginBottom = ''; return; } const k = Math.min(1, (tela.clientWidth - 28) / 1280); f.style.transform = `scale(${k})`; f.style.marginBottom = `${-(1 - k) * 1600}px`; }
+addEventListener('resize', ajustaFrame);
+$$('[data-tela]').forEach(b => b.onclick = () => { $$('[data-tela]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#tela').classList.toggle('celular', b.dataset.tela === 'celular'); ajustaFrame(); });
+$('#bt-previa').onclick = () => { const app = $('#app'), estreito = matchMedia('(max-width: 1100px)').matches; if (estreito) app.classList.toggle('abre-previa'); else app.classList.toggle('sem-previa'); $('#bt-previa').setAttribute('aria-pressed', estreito ? app.classList.contains('abre-previa') : !app.classList.contains('sem-previa')); ajustaFrame(); };
+
+/* Estado e avisos */
+let mudou = false, tToast;
+const toast = (t, erro) => { const el = $('#toast'); el.textContent = t; el.classList.toggle('erro', !!erro); el.classList.add('mostra'); clearTimeout(tToast); tToast = setTimeout(() => el.classList.remove('mostra'), 2600); };
+const estado = (t, sujo) => { $('#estado').classList.toggle('sujo', sujo); $('#estado span').textContent = t; };
+const marca = (redesenha) => { mudou = true; estado('Alterações não salvas', true); atualizaPrevia(); if (redesenha) desenha(); else menu(); };
+
+/* Eventos */
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.p) { poe(t.dataset.p, t.type === 'number' ? Number(t.value) : t.value); marca(); }
+  if (t.dataset.p) { poe(t.dataset.p, t.type === 'number' ? Number(t.value) : t.value); const s = t.closest('.item-c')?.querySelector('summary .tit'); if (s) { const [k, i] = t.closest('.item-c').dataset.item.split('.'); const [a, b] = tituloItem(k, W[k][i]); s.innerHTML = `${esc(a || 'Novo item')}<small>${esc(b || '')}</small>`; } marca(); }
   if (t.dataset.lista) { poe(t.dataset.lista, t.value.split('\n').map(s => s.trim()).filter(Boolean)); marca(); }
 });
+document.addEventListener('change', e => { if (e.target.closest?.('.item-c') && /especialidade|rqe|crm/.test(e.target.dataset.p || '')) desenha(); });
 document.addEventListener('click', e => {
-  const t = e.target;
-  if (t.dataset.poe) { const l = pega(t.dataset.poe); l.push(vazio(l[0] || {})); marca(); desenha(); }
-  if (t.dataset.tira) { const [k, i] = t.dataset.tira.split('.'); W[k].splice(Number(i), 1); marca(); desenha(); }
+  const b = e.target.closest('button, [data-pag]'); if (!b) return;
+  const d = b.dataset;
+  if (d.pag) return irPara(d.pag);
+  if (d.poe) { const l = W[d.poe]; l.push(vazio(l[0] || {})); marca(true); const novo = $(`.item-c[data-item="${d.poe}.${l.length - 1}"]`); if (novo) { novo.open = true; novo.scrollIntoView({ block: 'center', behavior: 'smooth' }); novo.querySelector('input,textarea')?.focus({ preventScroll: true }); } return; }
+  if (d.tira) { e.preventDefault(); const [k, i] = d.tira.split('.'), nomeI = tituloItem(k, W[k][i])[0] || 'item'; if (b.dataset.confirma !== '1') { b.dataset.confirma = '1'; b.style.color = 'var(--vermelho)'; b.setAttribute('aria-label', 'Clique de novo para remover'); toast(`Clique de novo na lixeira para remover "${nomeI}".`); setTimeout(() => { delete b.dataset.confirma; b.style.color = ''; }, 3000); return; } W[k].splice(Number(i), 1); marca(true); toast(`"${nomeI}" removido. Salve para confirmar.`); return; }
+  if (d.mover) { e.preventDefault(); const [k, i, dir] = d.mover.split('.'), a = Number(i), z = a + Number(dir); [W[k][a], W[k][z]] = [W[k][z], W[k][a]]; marca(true); return; }
+  if (d.dup) { e.preventDefault(); const [k, i] = d.dup.split('.'); W[k].splice(Number(i) + 1, 0, structuredClone(W[k][i])); marca(true); return; }
+  if (d.d !== undefined && b.closest('[data-dias]')) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); const box = b.closest('[data-dias]'); poe(box.dataset.dias, $$('button', box).filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.d).join(',')); marca(); return; }
+  if (d.tirafoto) { poe(d.tirafoto, ''); marca(true); return; }
+  if (d.apaga) { if (b.dataset.confirma !== '1') { b.dataset.confirma = '1'; b.lastChild.textContent = 'Confirmar'; return; } api('api/mensagens/' + d.apaga, { method: 'DELETE' }).then(() => { toast('Mensagem apagada.'); carregaMsgs(); }); }
 });
 document.addEventListener('change', async e => {
   const t = e.target; if (!t.dataset.foto || !t.files[0]) return;
   const f = t.files[0]; t.value = '';
-  $('#estado').textContent = 'Enviando foto...';
+  toast('Preparando a foto...');
   // Diminui e converte para JPG no próprio navegador: aceita foto grande de celular e corrige a rotação.
   let dados;
   try {
     const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
-    const lado = 1800, k = Math.min(1, lado / Math.max(bmp.width, bmp.height));
+    const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
     const cv = Object.assign(document.createElement('canvas'), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
     cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
     dados = cv.toDataURL('image/jpeg', 0.85);
-  } catch { $('#estado').textContent = 'Não consegui abrir esta foto. Use JPG ou PNG (no iPhone, o próprio celular converte ao escolher pela galeria).'; return; }
-  const nomeFoto = t.dataset.foto === 'clinica.fotoRecepcao' ? 'recepcao' : (pega(t.dataset.foto.replace(/\.foto$/, '')).nome || 'foto');
+  } catch { return toast('Não consegui abrir esta foto. Use JPG ou PNG.', true); }
+  const nomeFoto = t.dataset.foto === 'clinica.fotoRecepcao' ? 'recepcao' : (pega(t.dataset.foto.replace(/\.foto$/, ''))?.nome || 'foto');
   const r = await api('api/foto', { method: 'POST', body: JSON.stringify({ nome: nomeFoto, dados }) }).catch(() => null);
   const j = r ? await r.json().catch(() => ({})) : {};
-  if (!r?.ok) { $('#estado').textContent = j.erro || 'Não enviou a foto.'; return; }
-  poe(t.dataset.foto, j.caminho); marca(); desenha(); $('#estado').textContent = 'Foto enviada. Clique em Salvar.';
+  if (!r?.ok) return toast(j.erro || 'Não enviou a foto.', true);
+  poe(t.dataset.foto, j.caminho); marca(true); toast('Foto enviada. Clique em Salvar para publicar.');
 });
-document.addEventListener('click', e => { const p = e.target.dataset?.tirafoto; if (p) { poe(p, ''); marca(); desenha(); } });
 addEventListener('beforeunload', e => { if (mudou) e.preventDefault(); });
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); salvar(); } });
 
+/* Servidor */
 let senha = sessionStorage.getItem('senha-ed') || '';
 const api = (u, o = {}) => fetch(u, { ...o, headers: { 'Content-Type': 'application/json', 'x-senha': senha, ...(o.headers || {}) } });
-$('#salvar').onclick = async () => {
+async function salvar() {
+  estado('Salvando...', true);
   const r = await api('api/dados', { method: 'PUT', body: JSON.stringify(W) }).catch(() => null);
-  $('#estado').textContent = r?.ok ? 'Salvo. Recarregue o site para ver.' : r?.status === 401 ? 'Senha expirou, entre de novo.' : 'Não salvou. O servidor (node server.js) está rodando?';
-  if (r?.ok) mudou = false;
-};
-async function msgs() {
-  const r = await api('api/mensagens'); if (!r.ok) return;
-  const l = await r.json();
-  $('#qtd-msgs').textContent = l.length ? `(${l.length})` : '';
-  $('#msgs').innerHTML = l.length ? l.map(m => `<article><div class="linha"><b style="color:var(--tinta)">${esc(m.nome)}</b><span>${new Date(m.quando).toLocaleString('pt-BR')}</span></div><div>${esc(m.contato)}</div><p>${esc(m.mensagem)}</p><button class="btn btn-linha mini" data-apaga="${esc(m.id)}" style="justify-self:start">Apagar</button></article>`).join('') : '<p style="color:var(--suave)">Nenhuma mensagem.</p>';
-  $('#msgs').querySelectorAll('[data-apaga]').forEach(b => b.onclick = async () => { await api('api/mensagens/' + b.dataset.apaga, { method: 'DELETE' }); msgs(); });
+  if (r?.ok) { mudou = false; estado('Tudo salvo', false); toast('Salvo. O site já está atualizado.'); }
+  else { estado('Não salvou', true); toast(r?.status === 401 ? 'A senha expirou. Entre de novo.' : 'Não salvou. O servidor está ligado?', true); }
 }
+$('#salvar').onclick = salvar;
+async function carregaMsgs() { const r = await api('api/mensagens').catch(() => null); if (!r?.ok) return; mensagens = await r.json(); desenha(); }
+
 let criando = false;
 async function entra() {
   if (!senha) { const e = await fetch('api/estado').then(r => r.json()).catch(() => null);
-    if (e && !e.temSenha) { criando = true; $('#t-entrar').textContent = 'Crie a senha do editor'; $('#dica-entrar').textContent = 'Primeiro acesso: escolha uma senha (pelo menos 6 caracteres). Ela fica guardada no arquivo .senha da pasta do site.'; $('#campo-senha2').hidden = false; $('#bt-entrar').textContent = 'Criar senha e entrar'; $('#esqueci').hidden = true; $('#senha').autocomplete = 'new-password'; $('#entrar').hidden = false; return; } }
-  const r = await api('api/entrar', { method: 'POST' }).catch(() => null);
-  if (r?.ok) { sessionStorage.setItem('senha-ed', senha); $('#entrar').hidden = true; $('#ed').hidden = false; $('#barra').hidden = false; desenha(); msgs(); return true; }
-  $('#entrar').hidden = false;
+    if (e && !e.temSenha) { criando = true; $('#t-entrar').textContent = 'Crie a senha'; $('#dica-entrar').textContent = 'Primeiro acesso: escolha uma senha com pelo menos 6 caracteres.'; $('#campo-senha2').hidden = false; $('#bt-entrar').textContent = 'Criar senha e entrar'; $('#esqueci').hidden = true; $('#senha').autocomplete = 'new-password'; $('#entrar-tela').hidden = false; return; } }
+  const r = senha ? await api('api/entrar', { method: 'POST' }).catch(() => null) : { ok: false, status: 401 };
+  if (r?.ok) { sessionStorage.setItem('senha-ed', senha); $('#entrar-tela').hidden = true; $('#app').hidden = false; desenha(); carregaMsgs(); ajustaFrame(); if (matchMedia('(max-width: 1100px)').matches) $('#bt-previa').setAttribute('aria-pressed', 'false'); return; }
+  $('#entrar-tela').hidden = false; $('#senha').focus();
   $('#erro-entrar').textContent = r ? (senha ? 'Senha incorreta.' : '') : 'Abra pelo servidor: rode node server.js e entre em http://localhost:8080/editar.html';
 }
 $('#entrar').onsubmit = async e => {
