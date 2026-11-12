@@ -4,7 +4,7 @@ window.DADOS = {
   },
   "clinica": {
     "nome": "Clínica Vita",
-    "chamada": "Cirurgia cardiovascular e estética, com tempo para ouvir.",
+    "chamada": "Cirurgia cardiovascular e estética, com cada passo explicado.",
     "descricao": "Consultas com cirurgiões cardiovasculares e cardiologista, preparo e acompanhamento de cirurgias do coração, e procedimentos estéticos indicados após avaliação médica individual.",
     "razaoSocial": "Clínica Vita Serviços Médicos Ltda.",
     "cnpj": "12.345.678/0001-90",
