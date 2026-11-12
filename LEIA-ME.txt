@@ -1,0 +1,48 @@
+SITE DA CLÍNICA - como usar
+============================
+
+1) RODAR NO COMPUTADOR (servidor local)
+   Precisa do Node.js instalado (nodejs.org). Não precisa instalar mais nada.
+   Jeito fácil: dê dois cliques em "Abrir site.bat". Ele liga o servidor e abre o site e o editor.
+   Ou, no terminal dentro desta pasta:  node server.js
+   Site:   http://localhost:8080
+   Editar: http://localhost:8080/editar.html
+   SENHA: no primeiro acesso ao editar.html você mesmo cria a senha. Ela fica no arquivo .senha.
+   Esqueceu? Apague o arquivo .senha, feche e abra o servidor de novo, e crie outra.
+   (Deixe a janela preta do servidor aberta enquanto usa o site.)
+
+2) MUDAR TEXTOS, NÚMEROS, MÉDICOS, HORÁRIOS
+   Pelo editar.html (mais fácil) ou abrindo o arquivo dados.js num editor de texto.
+   - "Números do topo": é onde fica 15+, 20+, 8+.
+   - Fotos: no editor, botão "Enviar foto" (foto da recepção em Clínica, e a de cada médico em Médicos).
+     Foto de médico ou de paciente só com termo de uso de imagem assinado.
+   - Textos das seções (títulos, rótulos, a linha "Clínica geral · Estética · cidade") ficam em "Textos das seções".
+   - A versão anterior fica salva em dados.anterior.js a cada vez que você salva.
+   - O editor avisa quando o texto tem palavra proibida pelo CFM ou médico sem CRM.
+
+3) MENSAGENS DO FORMULÁRIO
+   Ficam em mensagens.json e aparecem no editar.html. São apagadas sozinhas depois de 12 meses (LGPD).
+
+4) PUBLICAR NA INTERNET (depois)
+   O site funciona em hospedagem estática (Netlify etc.) só enviando os arquivos.
+   Lá o formulário não tem servidor: quem tentar enviar recebe o aviso para chamar no WhatsApp.
+   Para o formulário funcionar online, é preciso uma função de servidor (dá para fazer quando for publicar).
+   Não envie: .senha, mensagens.json, server.js, editar.html.
+
+5) ANTES DE PUBLICAR (obrigatório)
+   - Trocar todos os [PREENCHER] e os dados de exemplo (nome, médicos, CRM, CNPJ, endereço).
+   - Conferir o nome da clínica no INPI.
+   - Nomear o encarregado de dados (DPO).
+   - Revisão de advogado de direito médico/LGPD e, se possível, consulta à CODAME do CRM do estado.
+   Este site segue as normas conhecidas até 11/11/2026, mas isso não substitui revisão jurídica.
+
+O QUE JÁ ESTÁ ATENDIDO
+   CFM (Res. 2.336/2023): rodapé com razão social, CNPJ, diretor técnico e CRM; especialidade só com RQE;
+     sem promessa de resultado, superlativo ou promoção; aviso "resultados variam" na estética; sem antes e depois;
+     link para o paciente conferir o CRM no portal do CFM.
+   LGPD: formulário com o mínimo (nome, contato, mensagem), aviso para não mandar dado de saúde, consentimento
+     sem marcar, política de privacidade com DPO, base legal, prazo e direitos; mapa só por link; sem rastreadores.
+     O aviso de cookies só aparece se você ligar um script de estatística em dados.js.
+   Acessibilidade (Lei 13.146/2015): títulos corretos, teclado, foco visível, contraste, "pular para o conteúdo",
+     respeita "reduzir movimento" do sistema (as animações desligam).
+   Fontes Manrope e Instrument Serif hospedadas no próprio site (licença OFL na pasta fontes/), sem Google.

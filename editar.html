@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Editar site</title>
+<link rel="stylesheet" href="estilo.css">
+<script src="dados.js"></script>
+<style>
+  body { background: var(--fundo); }
+  .ed { max-width: 920px; margin: 0 auto; padding: 32px var(--gutter) 120px; }
+  .ed h1 { font-size: 34px; margin-bottom: 6px; }
+  .ed > p { color: var(--suave); margin-bottom: 24px; }
+  .bloco { background: var(--branco); border: 1px solid var(--linha); border-radius: var(--raio); margin-bottom: 14px; }
+  .bloco > summary { cursor: pointer; padding: 18px 20px; font-weight: 700; font-size: 17px; list-style: none; display: flex; justify-content: space-between; }
+  .bloco > summary::after { content: "+"; color: var(--suave); }
+  .bloco[open] > summary::after { content: "−"; }
+  .bloco > .corpo { padding: 0 20px 20px; display: grid; gap: 14px; }
+  .item { border: 1px solid var(--linha); border-radius: 10px; padding: 14px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .item .topo-item { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--suave); font-weight: 700; }
+  .item .largo { grid-column: 1 / -1; }
+  .mini { min-height: 34px; padding: 0 12px; font-size: 13px; }
+  .campo textarea { min-height: 80px; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: var(--grafite); color: #fff; padding: 14px var(--gutter) calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 12px; align-items: center; justify-content: flex-end; flex-wrap: wrap; z-index: 10; }
+  .barra .msg { margin-right: auto; font-size: 14px; color: var(--grafite-texto); }
+  .barra .btn-escuro { background: #fff; color: var(--tinta); border-color: #fff; }
+  .barra .btn-linha { color: #fff; border-color: #55595d; }
+  .alertas { background: #fbf1e6; border: 1px solid #e6cfae; color: #6b4513; border-radius: 10px; padding: 14px 16px; font-size: 14px; display: grid; gap: 4px; }
+  .entrar { max-width: 380px; margin: 12vh auto; padding: 0 var(--gutter); display: grid; gap: 14px; }
+  .msgs { display: grid; gap: 10px; }
+  .foto-campo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .foto-campo img { width: 96px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--linha); }
+  .foto-campo i { width: 96px; height: 72px; border-radius: 8px; border: 1px dashed var(--linha-forte); display: grid; place-items: center; font-size: 12px; color: var(--suave); font-style: normal; }
+  .msgs article { border: 1px solid var(--linha); border-radius: 10px; padding: 14px; font-size: 14px; display: grid; gap: 4px; }
+  .msgs .linha { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--suave); }
+</style>
+</head>
+<body>
+<form class="entrar" id="entrar" hidden>
+  <h1 id="t-entrar">Editar site</h1>
+  <p style="color:var(--suave)" id="dica-entrar">Digite a senha que você criou no primeiro acesso.</p>
+  <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password"></div>
+  <div class="campo" id="campo-senha2" hidden><label for="senha2">Repita a senha</label><input id="senha2" type="password" autocomplete="new-password"></div>
+  <p class="erro" id="erro-entrar" role="alert" style="color:var(--vermelho);font-weight:600"></p>
+  <button class="btn btn-escuro" id="bt-entrar">Entrar</button>
+  <p style="color:var(--suave);font-size:13px" id="esqueci">Esqueceu? Apague o arquivo <b>.senha</b> na pasta do site, reinicie o <b>node server.js</b> e crie outra.</p>
+</form>
+<main class="ed" id="ed" hidden>
+  <h1>Editar site</h1>
+  <p>Mude os textos e clique em <b>Salvar</b>. O site já abre com as mudanças. A versão anterior fica em <b>dados.anterior.js</b>.</p>
+  <div id="campos"></div>
+  <details class="bloco"><summary>Mensagens do formulário <span id="qtd-msgs"></span></summary><div class="corpo"><p style="color:var(--suave);font-size:14px">São apagadas sozinhas depois de 12 meses (LGPD). Apague antes quando não precisar mais.</p><div class="msgs" id="msgs"></div></div></details>
+</main>
+<div class="barra" id="barra" hidden><span class="msg" id="estado">Sem mudanças</span><a class="btn btn-linha mini" href="index.html" target="_blank">Ver site</a><button class="btn btn-escuro" id="salvar">Salvar</button></div>
+
+<script>
+const W = structuredClone(window.DADOS);
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NOMES = {
+  clinica: 'Clínica', diretorTecnico: 'Diretor técnico (aparece no rodapé, exigência do CFM)', numeros: 'Números do topo (ex.: 15+ profissionais)', horarios: 'Horários', agendamento: 'Agendamento',
+  medicos: 'Médicos', outrosProfissionais: 'Outros profissionais (nutricionista, enfermeiro...)', servicos: 'Serviços de clínica geral', estetica: 'Procedimentos estéticos', convenios: 'Convênios (um por linha)',
+  perguntas: 'Perguntas frequentes', privacidade: 'Privacidade (LGPD)', analytics: 'Estatística de visitas (opcional)',
+  nome: 'Nome', chamada: 'Frase principal (a última palavra fica em itálico)', descricao: 'Descrição curta', razaoSocial: 'Razão social', cnpj: 'CNPJ', endereco: 'Endereço', bairroCidade: 'Bairro e cidade/UF', cep: 'CEP',
+  telefone: 'Telefone', whatsapp: 'WhatsApp (só números, com 55 e DDD)', email: 'E-mail', linkMapa: 'Link do mapa (Google Maps)', crm: 'CRM (número)', uf: 'UF do CRM', valor: 'Valor', rotulo: 'Texto',
+  dias: 'Dias (como aparece)', diasDaSemana: 'Dias da semana em número (0 dom, 1 seg ... 6 sáb), separados por vírgula', abre: 'Abre', fecha: 'Fecha', linkSistema: 'Link do sistema de agendamento (vazio = WhatsApp)',
+  mensagemWhatsApp: 'Mensagem inicial do WhatsApp (neutra, sem dado de saúde)', funcao: 'Função (ex.: Diretor técnico)', especialidade: 'Especialidade (só aparece com RQE)', rqe: 'RQE', bio: 'Mini-bio (só fatos)', foto: 'Foto', fotoRecepcao: 'Foto da recepção (aparece no topo do site)', textos: 'Textos das seções (a última palavra dos títulos fica em itálico)', caminhos: 'Por onde começar (opções do guia)',
+  opcao: 'Opção', explica: 'Explicação', area: 'Área (igual à especialidade do médico, ou Clínica geral)', agendar: 'Texto do agendamento', rotuloTopo: 'Linha acima da frase principal',
+  comecarRotulo: 'Por onde começar: rótulo', comecarTitulo: 'Por onde começar: título', comecarTexto: 'Por onde começar: texto', servicosRotulo: 'Serviços: rótulo', servicosTitulo: 'Serviços: título', servicosTexto: 'Serviços: texto',
+  abaClinica: 'Nome da aba 1', abaEstetica: 'Nome da aba 2', equipeRotulo: 'Equipe: rótulo', equipeTitulo: 'Equipe: título', equipeTexto: 'Equipe: texto', conveniosRotulo: 'Convênios: rótulo', conveniosTitulo: 'Convênios: título',
+  conveniosTexto: 'Convênios: texto', duvidasRotulo: 'Dúvidas: rótulo', duvidasTitulo: 'Dúvidas: título', contatoRotulo: 'Contato: rótulo', contatoTitulo: 'Contato: título', contatoTexto: 'Contato: texto',
+  profissao: 'Profissão', conselho: 'Conselho (ex.: CRN-3)', registro: 'Nº do registro', titulo: 'Título', texto: 'Texto', quemRealiza: 'Quem realiza', pergunta: 'Pergunta', resposta: 'Resposta',
+  encarregadoNome: 'Encarregado de dados (DPO)', encarregadoEmail: 'E-mail do encarregado', prazoRetencaoMeses: 'Meses que as mensagens ficam guardadas', atualizadoEm: 'Data da última atualização das políticas', scriptUrl: 'Endereço do script (deixe vazio se não usar)'
+};
+const LONGOS = /^(texto|bio|descricao|resposta|chamada|explica|\w+Texto)$/;
+const FOTO = /^(foto|fotoRecepcao)$/;
+const nome = k => NOMES[k] || k;
+const pega = p => p.split('.').reduce((o, k) => o[k], W);
+const poe = (p, v) => { const ks = p.split('.'), u = ks.pop(); ks.reduce((o, k) => o[k], W)[u] = v; };
+const vazio = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? 0 : '']));
+
+function campo(p, k, v) {
+  const id = 'c-' + p.replace(/\./g, '-');
+  if (Array.isArray(v) && v.every(x => typeof x === 'string')) return `<div class="campo largo"><label for="${id}">${esc(nome(k))}</label><textarea id="${id}" data-lista="${p}">${esc(v.join('\n'))}</textarea></div>`;
+  if (FOTO.test(k)) return `<div class="campo largo"><span>${esc(nome(k))}</span><div class="foto-campo">${v ? `<img src="${esc(v)}" alt="">` : '<i>sem foto</i>'}<label class="btn btn-linha mini">Enviar foto<input type="file" accept="image/jpeg,image/png,image/webp" data-foto="${p}" hidden></label>${v ? `<button type="button" class="btn btn-linha mini" data-tirafoto="${p}">Tirar</button>` : ''}</div></div>`;
+  const t = typeof v === 'number' ? 'number' : 'text';
+  return LONGOS.test(k) ? `<div class="campo largo"><label for="${id}">${esc(nome(k))}</label><textarea id="${id}" data-p="${p}">${esc(v)}</textarea></div>`
+    : `<div class="campo"><label for="${id}">${esc(nome(k))}</label><input id="${id}" type="${t}" data-p="${p}" value="${esc(v)}"></div>`;
+}
+function desenha() {
+  const abertos = [...document.querySelectorAll('.bloco[open][data-b]')].map(d => d.dataset.b);
+  $('#campos').innerHTML = Object.entries(W).map(([k, v]) => {
+    let corpo;
+    if (Array.isArray(v) && v.length && typeof v[0] === 'object') corpo = v.map((it, i) => `<div class="item"><div class="topo-item">${i + 1}. ${esc(it.nome || it.titulo || it.pergunta || it.dias || it.valor || '')}<button type="button" class="btn btn-linha mini" data-tira="${k}.${i}">Remover</button></div>${Object.entries(it).map(([kk, vv]) => campo(`${k}.${i}.${kk}`, kk, vv)).join('')}</div>`).join('') + `<button type="button" class="btn btn-linha mini" data-poe="${k}" style="justify-self:start">Adicionar</button>`;
+    else if (Array.isArray(v)) corpo = campo(k, k, v);
+    else corpo = `<div class="item">${Object.entries(v).map(([kk, vv]) => campo(`${k}.${kk}`, kk, vv)).join('')}</div>`;
+    return `<details class="bloco" data-b="${k}" ${abertos.includes(k) ? 'open' : ''}><summary>${esc(nome(k))}</summary><div class="corpo">${corpo}</div></details>`;
+  }).join('');
+  confere();
+}
+const PROIBIDOS = ['garantid', 'o melhor', 'a melhor', 'melhores', 'número 1', 'nº 1', 'único', 'única', 'sem dor', 'sem risco', '100%', 'definitivo', 'promoção', 'desconto', 'imperdível', 'últimas vagas', 'milagr', 'revolucionári', 'excelência', 'verificado'];
+function confere() {
+  const avisos = [], txt = JSON.stringify(W).toLowerCase();
+  PROIBIDOS.forEach(t => txt.includes(t) && avisos.push(`O texto tem "${t}". O CFM proíbe promessa de resultado, superlativo e promoção.`));
+  W.medicos.forEach(m => { if (!m.crm) avisos.push(`${m.nome || 'Médico'} está sem CRM.`); if (m.especialidade && !m.rqe) avisos.push(`${m.nome}: especialidade sem RQE não aparece no site (regra do CFM).`); });
+  if (!W.diretorTecnico.nome || !W.diretorTecnico.crm) avisos.push('Falta nome ou CRM do diretor técnico.');
+  if (/\[PREENCHER\]/.test(txt.toUpperCase())) avisos.push('Ainda há campos [PREENCHER].');
+  let el = $('#alertas'); if (!el) { el = document.createElement('div'); el.id = 'alertas'; el.className = 'alertas'; $('#campos').before(el); }
+  el.hidden = !avisos.length; el.innerHTML = '<b>Antes de publicar:</b>' + [...new Set(avisos)].map(a => `<span>· ${esc(a)}</span>`).join('');
+}
+let mudou = false;
+const marca = () => { mudou = true; $('#estado').textContent = 'Mudanças não salvas'; confere(); };
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.p) { poe(t.dataset.p, t.type === 'number' ? Number(t.value) : t.value); marca(); }
+  if (t.dataset.lista) { poe(t.dataset.lista, t.value.split('\n').map(s => s.trim()).filter(Boolean)); marca(); }
+});
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.poe) { const l = pega(t.dataset.poe); l.push(vazio(l[0] || {})); marca(); desenha(); }
+  if (t.dataset.tira) { const [k, i] = t.dataset.tira.split('.'); W[k].splice(Number(i), 1); marca(); desenha(); }
+});
+document.addEventListener('change', async e => {
+  const t = e.target; if (!t.dataset.foto || !t.files[0]) return;
+  const f = t.files[0]; if (f.size > 6e6) return alert('Foto muito grande (máximo 6 MB).');
+  $('#estado').textContent = 'Enviando foto...';
+  const dados = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
+  const nomeFoto = t.dataset.foto === 'clinica.fotoRecepcao' ? 'recepcao' : (pega(t.dataset.foto.replace(/\.foto$/, '')).nome || 'foto');
+  const r = await api('api/foto', { method: 'POST', body: JSON.stringify({ nome: nomeFoto, dados }) }).catch(() => null);
+  const j = r ? await r.json().catch(() => ({})) : {};
+  if (!r?.ok) { $('#estado').textContent = j.erro || 'Não enviou a foto.'; return; }
+  poe(t.dataset.foto, j.caminho); marca(); desenha(); $('#estado').textContent = 'Foto enviada. Clique em Salvar.';
+});
+document.addEventListener('click', e => { const p = e.target.dataset?.tirafoto; if (p) { poe(p, ''); marca(); desenha(); } });
+addEventListener('beforeunload', e => { if (mudou) e.preventDefault(); });
+
+let senha = sessionStorage.getItem('senha-ed') || '';
+const api = (u, o = {}) => fetch(u, { ...o, headers: { 'Content-Type': 'application/json', 'x-senha': senha, ...(o.headers || {}) } });
+$('#salvar').onclick = async () => {
+  const r = await api('api/dados', { method: 'PUT', body: JSON.stringify(W) }).catch(() => null);
+  $('#estado').textContent = r?.ok ? 'Salvo. Recarregue o site para ver.' : r?.status === 401 ? 'Senha expirou, entre de novo.' : 'Não salvou. O servidor (node server.js) está rodando?';
+  if (r?.ok) mudou = false;
+};
+async function msgs() {
+  const r = await api('api/mensagens'); if (!r.ok) return;
+  const l = await r.json();
+  $('#qtd-msgs').textContent = l.length ? `(${l.length})` : '';
+  $('#msgs').innerHTML = l.length ? l.map(m => `<article><div class="linha"><b style="color:var(--tinta)">${esc(m.nome)}</b><span>${new Date(m.quando).toLocaleString('pt-BR')}</span></div><div>${esc(m.contato)}</div><p>${esc(m.mensagem)}</p><button class="btn btn-linha mini" data-apaga="${esc(m.id)}" style="justify-self:start">Apagar</button></article>`).join('') : '<p style="color:var(--suave)">Nenhuma mensagem.</p>';
+  $('#msgs').querySelectorAll('[data-apaga]').forEach(b => b.onclick = async () => { await api('api/mensagens/' + b.dataset.apaga, { method: 'DELETE' }); msgs(); });
+}
+let criando = false;
+async function entra() {
+  if (!senha) { const e = await fetch('api/estado').then(r => r.json()).catch(() => null);
+    if (e && !e.temSenha) { criando = true; $('#t-entrar').textContent = 'Crie a senha do editor'; $('#dica-entrar').textContent = 'Primeiro acesso: escolha uma senha (pelo menos 6 caracteres). Ela fica guardada no arquivo .senha da pasta do site.'; $('#campo-senha2').hidden = false; $('#bt-entrar').textContent = 'Criar senha e entrar'; $('#esqueci').hidden = true; $('#senha').autocomplete = 'new-password'; $('#entrar').hidden = false; return; } }
+  const r = await api('api/entrar', { method: 'POST' }).catch(() => null);
+  if (r?.ok) { sessionStorage.setItem('senha-ed', senha); $('#entrar').hidden = true; $('#ed').hidden = false; $('#barra').hidden = false; desenha(); msgs(); return true; }
+  $('#entrar').hidden = false;
+  $('#erro-entrar').textContent = r ? (senha ? 'Senha incorreta.' : '') : 'Abra pelo servidor: rode node server.js e entre em http://localhost:8080/editar.html';
+}
+$('#entrar').onsubmit = async e => {
+  e.preventDefault(); const v = $('#senha').value.trim();
+  if (criando) {
+    if (v.length < 6) return $('#erro-entrar').textContent = 'Use pelo menos 6 caracteres.';
+    if (v !== $('#senha2').value.trim()) return $('#erro-entrar').textContent = 'As duas senhas não são iguais.';
+    const r = await fetch('api/criar-senha', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senha: v }) }).catch(() => null);
+    if (!r?.ok) return $('#erro-entrar').textContent = (r && (await r.json().catch(() => ({}))).erro) || 'Não foi possível criar a senha.';
+    criando = false; $('#campo-senha2').hidden = true;
+  }
+  senha = v; entra();
+};
+entra();
+</script>
+</body>
+</html>

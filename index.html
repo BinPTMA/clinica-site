@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{nome} · Clínica geral e estética</title>
+<meta name="description" content="Clínica geral, acompanhamento de doenças crônicas e procedimentos estéticos com avaliação médica individual.">
+<meta name="theme-color" content="#f1f2f2">
+<link rel="preload" href="fontes/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121314'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="dados.js"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="progresso" aria-hidden="true"><i id="progresso"></i></div>
+<header id="topo"></header>
+
+<main id="conteudo">
+  <section class="abertura">
+    <div class="envolve">
+      <div>
+        <span class="rotulo" data-t="rotuloTopo"></span>
+        <h1 id="chamada"></h1>
+        <p class="desc" data-k="clinica.descricao"></p>
+        <div class="acoes">
+          <a class="btn btn-escuro" data-agendar href="#contato" target="_blank" rel="noopener">Agendar consulta
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-linha" href="#servicos">Ver serviços</a>
+        </div>
+        <div class="numeros" id="numeros"></div>
+      </div>
+      <div class="painel-foto" id="painel-foto">
+        <span class="marca-agua">Foto da recepção</span>
+        <div class="hoje" id="hoje" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="faixa" aria-hidden="true"><div class="faixa-trilho" id="faixa"></div></div>
+
+  <section class="secao" id="comecar" aria-labelledby="t-comecar">
+    <div class="envolve">
+      <div class="cab-secao">
+        <div><span class="rotulo" data-t="comecarRotulo"></span><h2 id="t-comecar" data-t="comecarTitulo" data-serif></h2></div>
+        <p data-t="comecarTexto"></p>
+      </div>
+      <div class="guia">
+        <div class="guia-opcoes" id="guia-opcoes" role="tablist" aria-label="O que você procura"></div>
+        <div class="guia-painel" id="guia-painel" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao escuro" id="servicos" aria-labelledby="t-servicos">
+    <span id="estetica" class="ancora"></span>
+    <div class="envolve">
+      <div class="cab-secao">
+        <div><span class="rotulo" data-t="servicosRotulo"></span><h2 id="t-servicos" data-t="servicosTitulo" data-serif></h2></div>
+        <p data-t="servicosTexto"></p>
+      </div>
+      <div class="abas" role="tablist" aria-label="Tipo de atendimento">
+        <button role="tab" id="aba-clinica" aria-controls="pn-clinica" aria-selected="true" data-t="abaClinica"></button>
+        <button role="tab" id="aba-estetica" aria-controls="pn-estetica" aria-selected="false" tabindex="-1" data-t="abaEstetica"></button>
+      </div>
+      <div id="pn-clinica" role="tabpanel" aria-labelledby="aba-clinica" class="carrossel"><div class="trilho" id="lista-servicos" tabindex="0" aria-label="Serviços de clínica geral"></div></div>
+      <div id="pn-estetica" role="tabpanel" aria-labelledby="aba-estetica" class="carrossel" hidden>
+        <div class="trilho" id="lista-estetica" tabindex="0" aria-label="Procedimentos estéticos"></div>
+        <p class="aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
+          Os resultados variam de pessoa para pessoa. A indicação depende de avaliação médica individual. Nenhum procedimento é feito sem consulta de avaliação.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="equipe" aria-labelledby="t-equipe">
+    <div class="envolve">
+      <div class="cab-secao">
+        <div><span class="rotulo" data-t="equipeRotulo"></span><h2 id="t-equipe" data-t="equipeTitulo" data-serif></h2></div>
+        <p data-t="equipeTexto"></p>
+      </div>
+      <div class="filtros" id="filtros-equipe" role="group" aria-label="Filtrar equipe por área"></div>
+      <div class="carrossel"><div class="trilho equipe" id="lista-equipe" tabindex="0" aria-label="Equipe"></div></div>
+      <div class="outros" id="lista-outros"></div>
+    </div>
+  </section>
+
+  <section class="secao" id="convenios" aria-labelledby="t-duvidas">
+    <div class="envolve duas-col">
+      <div>
+        <span class="rotulo" data-t="conveniosRotulo"></span>
+        <h2 class="h2" data-t="conveniosTitulo" data-serif></h2>
+        <p class="sub" data-t="conveniosTexto"></p>
+        <ul class="chips" id="lista-convenios"></ul>
+      </div>
+      <div id="perguntas">
+        <span class="rotulo" data-t="duvidasRotulo"></span>
+        <h2 class="h2" id="t-duvidas" data-t="duvidasTitulo" data-serif></h2>
+        <div class="perguntas" id="lista-perguntas"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="contato" aria-labelledby="t-contato">
+    <div class="envolve">
+      <div class="cab-secao">
+        <div><span class="rotulo" data-t="contatoRotulo"></span><h2 id="t-contato" data-t="contatoTitulo" data-serif></h2></div>
+        <p data-t="contatoTexto"></p>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="contato-baixo">
+        <div class="horarios-card" id="horarios-card"></div>
+        <details class="escrever" id="escrever">
+          <summary><span>Prefere escrever? <b>Enviar mensagem</b></span><span class="mais" aria-hidden="true"></span></summary>
+          <form class="form" id="form-contato" novalidate>
+            <div class="campo"><label for="f-nome">Nome</label><input id="f-nome" name="nome" autocomplete="name" maxlength="80" aria-describedby="erro-nome"><span class="erro" id="erro-nome"></span></div>
+            <div class="campo"><label for="f-contato">Telefone ou e-mail</label><input id="f-contato" name="contato" autocomplete="tel" maxlength="120" aria-describedby="erro-contato"><span class="erro" id="erro-contato"></span></div>
+            <p class="alerta-saude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Não informe dados de saúde aqui. Eles serão tratados na consulta.</p>
+            <div class="campo"><label for="f-mensagem">Mensagem</label><textarea id="f-mensagem" name="mensagem" maxlength="1000" placeholder="Ex.: Quero marcar uma consulta de clínica geral na próxima semana." aria-describedby="erro-mensagem"></textarea><span class="erro" id="erro-mensagem"></span></div>
+            <label class="isca" aria-hidden="true">Não preencha<input name="site" tabindex="-1" autocomplete="off"></label>
+            <div><label class="check"><input type="checkbox" name="consentimento" value="sim" aria-describedby="erro-consentimento"><span>Li a <a href="privacidade.html">Política de Privacidade</a> e concordo com o uso destes dados apenas para a clínica responder ao meu contato.</span></label><span class="erro" id="erro-consentimento"></span></div>
+            <p class="erro-geral" id="erro-geral" role="alert"></p>
+            <button class="btn btn-escuro" type="submit">Enviar mensagem</button>
+          </form>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="rodape"></footer>
+<div class="barra-movel"><a class="btn btn-escuro" data-zap href="#" target="_blank" rel="noopener">Agendar pelo Whats</a><a class="btn btn-linha" href="#contato">Contato</a></div>
+<button class="ao-topo" id="ao-topo" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<script src="site.js"></script>
+</body>
+</html>
