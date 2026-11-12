@@ -499,45 +499,47 @@ em.serif, .serif { font-family: var(--serif); font-style: italic; font-weight: 4
 
 /* ===== Tema "Marfim": marfim, marrom claro (caramelo) e verde-sálvia. O tema anterior (pedra e grafite) continua acima. ===== */
 :root[data-tema="marfim"] {
-  --fundo: #f6f1e7;
-  --papel: #fbf8f1;
-  --branco: #fffdf8;
-  --tinta: #3a2e26;
-  --tinta-2: #5b4b3f;
-  --suave: #7a6858;
-  --linha: #e6dccb;
-  --linha-forte: #cdbca3;
-  --grafite: #3a2e26;
-  --grafite-2: #47392f;
-  --grafite-texto: #e5d9c8;
-  --esc-borda: #574639;
-  --esc-borda-2: #6e5a4a;
-  --esc-ic: #514034;
-  --esc-suave: #c8b8a3;
-  --esc-forte: #f3ebdf;
-  --numero: #b08b6e;
-  --foto-a: #efe6d6;
-  --foto-b: #d9c7ad;
-  --linha-foto: #e8dcc8;
-  --sombra-rgb: 58,46,38;
-  --verde: #5e7a5c;
-  --vermelho: #a3452f;
-  --destaque: #a77d5c;
+  --fundo: #faf6f0;
+  --papel: #fff9f2;
+  --branco: #fffcf7;
+  --tinta: #2c2013;
+  --tinta-2: #3d3024;
+  --suave: #7a6b5a;
+  --linha: #ede5da;
+  --linha-forte: #e4d9cc;
+  --grafite: #2c2013;
+  --grafite-2: #3a2e20;
+  --grafite-texto: #e8dccb;
+  --esc-borda: #4a3c2c;
+  --esc-borda-2: #5e4d39;
+  --esc-ic: #44372a;
+  --esc-suave: #c9b9a4;
+  --esc-forte: #f5ecdf;
+  --numero: #9a8b7a;
+  --foto-a: #f3eadd;
+  --foto-b: #e2cfb4;
+  --linha-foto: #ebdfcd;
+  --sombra-rgb: 44,32,19;
+  --verde: #5a7c56;
+  --vermelho: #a3362b;
+  --caramelo: #c4935a;
+  --destaque: #a67a42;
 }
+/* caramelo #c4935a é a cor da paleta; em texto pequeno sobre o marfim usa o tom mais escuro para passar no contraste */
 [data-tema="marfim"] em.serif, [data-tema="marfim"] .serif { color: var(--destaque); }
-[data-tema="marfim"] .escuro .serif { color: #d9b896; }
-[data-tema="marfim"] .rotulo { color: #8a6446; }
-[data-tema="marfim"] .escuro .rotulo { color: #d9b896; }
-[data-tema="marfim"] .pontos i.on { background: var(--destaque); }
-[data-tema="marfim"] .progresso i { background: var(--destaque); }
-[data-tema="marfim"] .btn-escuro:hover { background: #5b4636; }
-[data-tema="marfim"] .hoje-status.aberto i { background: var(--verde); box-shadow: 0 0 0 4px rgba(94,122,92,.18); }
+[data-tema="marfim"] .escuro .serif { color: var(--caramelo); }
+[data-tema="marfim"] .rotulo { color: #855f30; }
+[data-tema="marfim"] .escuro .rotulo { color: var(--caramelo); }
+[data-tema="marfim"] .pontos i.on { background: var(--caramelo); }
+[data-tema="marfim"] .progresso i { background: var(--caramelo); }
+[data-tema="marfim"] .btn-escuro:hover { background: #4a3a28; }
+[data-tema="marfim"] .hoje-status.aberto i { background: var(--verde); box-shadow: 0 0 0 4px rgba(90,124,86,.18); }
 [data-tema="marfim"] .guia-opcoes button[aria-selected="true"] { background: var(--tinta); }
 [data-tema="marfim"] .filtros button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); }
-[data-tema="marfim"] .selo { background: #eef1ea; border-color: #cfd8cc; color: #4b6249; }
-[data-tema="marfim"] .tile-ic { background: #f1e8da; color: var(--destaque); }
-[data-tema="marfim"] .tile:hover .tile-ic { background: var(--destaque); color: #fff; }
+[data-tema="marfim"] .selo { background: #eef1ea; border-color: #cdd8ca; color: #48623f; }
+[data-tema="marfim"] .tile-ic { background: rgba(196,147,90,.12); color: var(--destaque); }
+[data-tema="marfim"] .tile:hover .tile-ic { background: var(--caramelo); color: #fff; }
 [data-tema="marfim"] .medico .foto { color: var(--destaque); }
-[data-tema="marfim"] .faixa-trilho span::after { background: var(--destaque); }
+[data-tema="marfim"] .faixa-trilho span::after { background: var(--caramelo); }
 [data-tema="marfim"] .chips li { background: var(--branco); }
-[data-tema="marfim"] .painel-foto { background: linear-gradient(180deg, rgba(58,46,38,0) 45%, rgba(58,46,38,.45) 100%), repeating-linear-gradient(90deg, var(--linha-foto) 0 1px, transparent 1px 56px), linear-gradient(160deg, var(--foto-a), var(--foto-b)); }
+[data-tema="marfim"] .painel-foto { background: linear-gradient(180deg, rgba(44,32,19,0) 45%, rgba(44,32,19,.45) 100%), repeating-linear-gradient(90deg, var(--linha-foto) 0 1px, transparent 1px 56px), linear-gradient(160deg, var(--foto-a), var(--foto-b)); }
