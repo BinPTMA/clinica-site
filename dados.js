@@ -4,8 +4,8 @@ window.DADOS = {
   },
   "clinica": {
     "nome": "Clínica Vita",
-    "chamada": "Clínica geral e estética, com tempo para ouvir.",
-    "descricao": "Consultas de clínica geral, acompanhamento de doenças crônicas e procedimentos estéticos indicados após avaliação médica individual.",
+    "chamada": "Cirurgia cardiovascular e estética, com tempo para ouvir.",
+    "descricao": "Consultas com cirurgiões cardiovasculares e cardiologista, preparo e acompanhamento de cirurgias do coração, e procedimentos estéticos indicados após avaliação médica individual.",
     "razaoSocial": "Clínica Vita Serviços Médicos Ltda.",
     "cnpj": "12.345.678/0001-90",
     "endereco": "Rua Haddock Lobo, 1420, conj. 52",
@@ -18,21 +18,21 @@ window.DADOS = {
     "fotoRecepcao": "img/recepcao.jpg"
   },
   "textos": {
-    "rotuloTopo": "Clínica geral · Estética · Jardins, São Paulo/SP",
+    "rotuloTopo": "Cirurgia cardiovascular · Estética · Jardins, São Paulo/SP",
     "comecarRotulo": "Por onde começar",
     "comecarTitulo": "O que você procura?",
     "comecarTexto": "Escolha uma opção e veja como funciona, quem atende e como agendar. Não é preciso contar nada sobre sua saúde aqui.",
     "servicosRotulo": "Atendimentos",
-    "servicosTitulo": "O que fazemos no dia a dia",
-    "servicosTexto": "Consultas para adultos, acompanhamento contínuo e procedimentos estéticos sempre com avaliação antes.",
-    "abaClinica": "Clínica geral",
+    "servicosTitulo": "Do coração à pele, com avaliação antes",
+    "servicosTexto": "As cirurgias são feitas em hospitais parceiros. Consultas, exames, preparo e retornos acontecem aqui na clínica.",
+    "abaClinica": "Cardiovascular",
     "abaEstetica": "Estética",
     "equipeRotulo": "Corpo clínico",
     "equipeTitulo": "Quem vai atender você",
     "equipeTexto": "Todos os médicos têm o registro no CRM informado. A especialidade aparece apenas quando há Registro de Qualificação de Especialista (RQE).",
     "conveniosRotulo": "Convênios",
     "conveniosTitulo": "Planos aceitos",
-    "conveniosTexto": "A cobertura varia por plano e procedimento. Procedimentos estéticos, em geral, são particulares.",
+    "conveniosTexto": "A cobertura varia por plano e procedimento. A recepção confere a cobertura da cirurgia antes. Procedimentos estéticos, em geral, são particulares.",
     "duvidasRotulo": "Dúvidas",
     "duvidasTitulo": "Perguntas frequentes",
     "contatoRotulo": "Contato",
@@ -46,12 +46,12 @@ window.DADOS = {
   },
   "numeros": [
     {
-      "valor": "15+",
+      "valor": "12+",
       "rotulo": "profissionais na equipe"
     },
     {
-      "valor": "20+",
-      "rotulo": "serviços e procedimentos"
+      "valor": "3",
+      "rotulo": "hospitais parceiros"
     },
     {
       "valor": "8+",
@@ -82,9 +82,9 @@ window.DADOS = {
       "funcao": "Diretor técnico",
       "crm": "123456",
       "uf": "SP",
-      "especialidade": "",
-      "rqe": "",
-      "bio": "Clínico geral com atuação em medicina preventiva e acompanhamento de doenças crônicas.",
+      "especialidade": "Cirurgia Cardiovascular",
+      "rqe": "34521",
+      "bio": "Cirurgião cardiovascular. Atua em revascularização do miocárdio e cirurgia de valvas, do preparo ao acompanhamento depois da alta.",
       "foto": "img/medico-bruno.jpg"
     },
     {
@@ -94,7 +94,7 @@ window.DADOS = {
       "uf": "SP",
       "especialidade": "Dermatologia",
       "rqe": "45678",
-      "bio": "Atua em saúde da pele, diagnóstico de lesões e procedimentos dermatológicos.",
+      "bio": "Dermatologista. Atua em saúde da pele e procedimentos estéticos, sempre com consulta de avaliação antes.",
       "foto": "img/medico-camila.jpg"
     },
     {
@@ -102,9 +102,9 @@ window.DADOS = {
       "funcao": "",
       "crm": "345678",
       "uf": "SP",
-      "especialidade": "",
-      "rqe": "",
-      "bio": "Clínico geral com experiência em atendimento ambulatorial.",
+      "especialidade": "Cirurgia Cardiovascular",
+      "rqe": "41876",
+      "bio": "Cirurgião cardiovascular com atuação em cirurgia da aorta e de valvas cardíacas, incluindo técnicas minimamente invasivas quando indicadas.",
       "foto": "img/medico-rafael.jpg"
     },
     {
@@ -114,7 +114,7 @@ window.DADOS = {
       "uf": "SP",
       "especialidade": "Cardiologia",
       "rqe": "56789",
-      "bio": "Atua em avaliação cardiovascular e acompanhamento de hipertensão.",
+      "bio": "Cardiologista. Faz a avaliação clínica, o preparo antes da cirurgia e o acompanhamento de pressão, arritmias e insuficiência cardíaca.",
       "foto": "img/medico-juliana.jpg"
     }
   ],
@@ -124,80 +124,100 @@ window.DADOS = {
       "profissao": "Nutricionista",
       "conselho": "CRN-3",
       "registro": "48213"
+    },
+    {
+      "nome": "Lucas Prado",
+      "profissao": "Fisioterapeuta (reabilitação cardíaca)",
+      "conselho": "CREFITO-3",
+      "registro": "271554-F"
     }
   ],
   "caminhos": [
     {
-      "opcao": "Consulta de rotina",
-      "explica": "Uma consulta de clínica geral para avaliar queixas do dia a dia, renovar receitas ou tirar dúvidas. Se precisar, o médico encaminha para o especialista.",
-      "area": "Clínica geral",
-      "agendar": "consulta de clínica geral"
+      "opcao": "Recebi indicação de cirurgia",
+      "explica": "Na consulta, o cirurgião revisa seus exames, explica se a cirurgia é indicada, como ela é feita, os riscos e o tempo de recuperação. Traga cateterismo, ecocardiograma e a lista de remédios.",
+      "area": "Cirurgia Cardiovascular",
+      "agendar": "consulta com cirurgião cardiovascular"
     },
     {
-      "opcao": "Check-up",
-      "explica": "Começa com uma consulta. A partir da idade e do histórico, o médico define quais exames fazem sentido para você, e o retorno serve para ver os resultados juntos.",
-      "area": "Clínica geral",
-      "agendar": "check-up"
+      "opcao": "Quero uma segunda opinião",
+      "explica": "Um cirurgião analisa os exames e a indicação que você já recebeu e conversa sobre as alternativas. Traga laudos e imagens.",
+      "area": "Cirurgia Cardiovascular",
+      "agendar": "segunda opinião em cirurgia cardiovascular"
     },
     {
-      "opcao": "Acompanhar pressão, diabetes ou tireoide",
-      "explica": "Consultas com retornos programados para ajustar o tratamento. Traga os remédios em uso e os exames que tiver.",
-      "area": "Clínica geral",
-      "agendar": "acompanhamento de doença crônica"
-    },
-    {
-      "opcao": "Avaliar o coração",
-      "explica": "Avaliação com cardiologista, com eletrocardiograma quando indicado.",
+      "opcao": "Preparar para a cirurgia",
+      "explica": "Consulta com cardiologista e exames para conhecer os riscos e planejar a cirurgia. A recepção ajuda a organizar a ordem dos exames.",
       "area": "Cardiologia",
-      "agendar": "consulta com cardiologista"
+      "agendar": "avaliação pré-operatória"
+    },
+    {
+      "opcao": "Acompanhar depois da cirurgia",
+      "explica": "Retornos depois da alta para ver a cicatrização, ajustar remédios e liberar as atividades aos poucos, junto com a reabilitação.",
+      "area": "Cirurgia Cardiovascular",
+      "agendar": "retorno pós-operatório"
     },
     {
       "opcao": "Procedimento estético",
-      "explica": "Todo procedimento começa por uma avaliação. Nela o profissional vê se há indicação, explica as opções, os riscos e os cuidados. Nada é feito no mesmo dia sem essa conversa.",
+      "explica": "Todo procedimento começa por uma avaliação. Nela a médica vê se há indicação, explica as opções, os riscos e os cuidados. Os resultados variam de pessoa para pessoa.",
       "area": "Dermatologia",
       "agendar": "avaliação para procedimento estético"
     }
   ],
   "servicos": [
     {
-      "titulo": "Consulta de clínica geral",
-      "texto": "Avaliação de queixas do dia a dia, orientação e encaminhamento quando necessário."
+      "titulo": "Consulta com cirurgião",
+      "texto": "Avaliação da indicação de cirurgia, revisão de exames e conversa sobre riscos e alternativas."
     },
     {
-      "titulo": "Check-up",
-      "texto": "Exames definidos conforme idade, histórico e fatores de risco de cada pessoa."
+      "titulo": "Revascularização do miocárdio",
+      "texto": "Cirurgia de ponte de safena e mamária, indicada a partir do cateterismo e do quadro de cada pessoa."
     },
     {
-      "titulo": "Doenças crônicas",
-      "texto": "Acompanhamento de hipertensão, diabetes, colesterol e tireoide, com retornos programados."
+      "titulo": "Cirurgia de valvas",
+      "texto": "Plástica ou troca das valvas mitral, aórtica e tricúspide, conforme a avaliação."
     },
     {
-      "titulo": "Cardiologia",
-      "texto": "Avaliação cardiovascular e eletrocardiograma com cardiologista."
+      "titulo": "Cirurgia da aorta",
+      "texto": "Tratamento de aneurismas e dissecções da aorta torácica, planejado com exames de imagem."
     },
     {
-      "titulo": "Pequenos procedimentos",
-      "texto": "Biópsia de pele, retirada de cistos e de sinais, tratamento de unha encravada."
+      "titulo": "Avaliação pré-operatória",
+      "texto": "Consulta com cardiologista e exames para conhecer os riscos e planejar a cirurgia."
     },
     {
-      "titulo": "Atestados e laudos",
-      "texto": "Emitidos após consulta, conforme a avaliação clínica."
+      "titulo": "Acompanhamento pós-operatório",
+      "texto": "Retornos depois da alta, cuidado com a cicatriz, ajuste de remédios e liberação de atividades."
+    },
+    {
+      "titulo": "Exames do coração",
+      "texto": "Eletrocardiograma, ecocardiograma, Holter e MAPA, com laudo médico."
     }
   ],
   "estetica": [
     {
       "titulo": "Toxina botulínica",
-      "texto": "Aplicação para rugas de expressão. A indicação, a dose e os pontos dependem da avaliação. Efeitos temporários e possíveis reações são explicados na consulta.",
+      "texto": "Aplicação para rugas de expressão. A indicação, a dose e os pontos dependem da avaliação. O efeito é temporário.",
       "quemRealiza": "Médica dermatologista"
     },
     {
       "titulo": "Preenchimento com ácido hialurônico",
-      "texto": "Reposição de volume em áreas específicas do rosto. Há contraindicações e riscos que são discutidos antes de qualquer aplicação.",
+      "texto": "Reposição de volume em áreas específicas do rosto. Contraindicações e riscos são discutidos antes de qualquer aplicação.",
+      "quemRealiza": "Médica dermatologista"
+    },
+    {
+      "titulo": "Bioestimulador de colágeno",
+      "texto": "Estimula a produção de colágeno ao longo de semanas. Indicação e número de sessões definidos na avaliação.",
       "quemRealiza": "Médica dermatologista"
     },
     {
       "titulo": "Peeling químico",
-      "texto": "Renovação das camadas superficiais da pele. Exige cuidados com sol antes e depois e pode causar vermelhidão e descamação.",
+      "texto": "Renovação das camadas superficiais da pele. Exige cuidado com o sol antes e depois e pode causar vermelhidão e descamação.",
+      "quemRealiza": "Médica dermatologista"
+    },
+    {
+      "titulo": "Tratamento de cicatrizes",
+      "texto": "Cuidado de cicatrizes, inclusive as de cirurgia, com técnicas escolhidas conforme o tipo de pele e o tempo da cicatriz.",
       "quemRealiza": "Médica dermatologista"
     }
   ],
@@ -214,16 +234,24 @@ window.DADOS = {
   ],
   "perguntas": [
     {
-      "pergunta": "Preciso de encaminhamento para marcar?",
-      "resposta": "Não. Você pode marcar direto pelo WhatsApp ou telefone. Alguns convênios exigem guia; confirme com a recepção."
+      "pergunta": "Preciso de encaminhamento para consultar o cirurgião?",
+      "resposta": "Não. Você pode marcar direto pelo WhatsApp ou telefone. Traga os exames que tiver (cateterismo, ecocardiograma, tomografia) e a lista de remédios. Alguns convênios exigem guia."
+    },
+    {
+      "pergunta": "Onde a cirurgia é feita?",
+      "resposta": "Em hospitais parceiros, com centro cirúrgico e UTI cardiológica. A consulta, o preparo e os retornos acontecem aqui na clínica."
+    },
+    {
+      "pergunta": "O convênio cobre a cirurgia?",
+      "resposta": "Depende do plano e do procedimento. A recepção confere a cobertura e a autorização antes de marcar a cirurgia."
     },
     {
       "pergunta": "Posso marcar um procedimento estético sem consulta?",
-      "resposta": "Não. Todo procedimento começa com uma avaliação, em que o profissional verifica a indicação, as contraindicações e explica os riscos."
+      "resposta": "Não. Todo procedimento começa com uma avaliação, em que a médica verifica a indicação, as contraindicações e explica os riscos."
     },
     {
       "pergunta": "Atendem urgência?",
-      "resposta": "Não somos pronto-socorro. Em emergência, ligue 192 (SAMU) ou procure o pronto atendimento mais próximo."
+      "resposta": "Não somos pronto-socorro. Em dor no peito, falta de ar ou outra emergência, ligue 192 (SAMU) ou procure o pronto atendimento mais próximo."
     },
     {
       "pergunta": "Como confirmo o registro de um médico?",

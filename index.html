@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{nome} · Clínica geral e estética</title>
-<meta name="description" content="Clínica geral, acompanhamento de doenças crônicas e procedimentos estéticos com avaliação médica individual.">
+<title>{nome} · Cirurgia cardiovascular e estética</title>
+<meta name="description" content="Cirurgia cardiovascular, cardiologia e procedimentos estéticos com avaliação médica individual, nos Jardins, São Paulo.">
 <meta name="theme-color" content="#f1f2f2">
 <link rel="preload" href="fontes/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
@@ -64,7 +64,7 @@
         <button role="tab" id="aba-clinica" aria-controls="pn-clinica" aria-selected="true" data-t="abaClinica"></button>
         <button role="tab" id="aba-estetica" aria-controls="pn-estetica" aria-selected="false" tabindex="-1" data-t="abaEstetica"></button>
       </div>
-      <div id="pn-clinica" role="tabpanel" aria-labelledby="aba-clinica" class="carrossel"><div class="trilho" id="lista-servicos" tabindex="0" aria-label="Serviços de clínica geral"></div></div>
+      <div id="pn-clinica" role="tabpanel" aria-labelledby="aba-clinica" class="carrossel"><div class="trilho" id="lista-servicos" tabindex="0" aria-label="Atendimentos cardiovasculares"></div></div>
       <div id="pn-estetica" role="tabpanel" aria-labelledby="aba-estetica" class="carrossel" hidden>
         <div class="trilho" id="lista-estetica" tabindex="0" aria-label="Procedimentos estéticos"></div>
         <p class="aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
@@ -116,7 +116,7 @@
             <div class="campo"><label for="f-nome">Nome</label><input id="f-nome" name="nome" autocomplete="name" maxlength="80" aria-describedby="erro-nome"><span class="erro" id="erro-nome"></span></div>
             <div class="campo"><label for="f-contato">Telefone ou e-mail</label><input id="f-contato" name="contato" autocomplete="tel" maxlength="120" aria-describedby="erro-contato"><span class="erro" id="erro-contato"></span></div>
             <p class="alerta-saude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Não informe dados de saúde aqui. Eles serão tratados na consulta.</p>
-            <div class="campo"><label for="f-mensagem">Mensagem</label><textarea id="f-mensagem" name="mensagem" maxlength="1000" placeholder="Ex.: Quero marcar uma consulta de clínica geral na próxima semana." aria-describedby="erro-mensagem"></textarea><span class="erro" id="erro-mensagem"></span></div>
+            <div class="campo"><label for="f-mensagem">Mensagem</label><textarea id="f-mensagem" name="mensagem" maxlength="1000" placeholder="Ex.: Quero marcar uma consulta com o cirurgião na próxima semana." aria-describedby="erro-mensagem"></textarea><span class="erro" id="erro-mensagem"></span></div>
             <label class="isca" aria-hidden="true">Não preencha<input name="site" tabindex="-1" autocomplete="off"></label>
             <div><label class="check"><input type="checkbox" name="consentimento" value="sim" aria-describedby="erro-consentimento"><span>Li a <a href="privacidade.html">Política de Privacidade</a> e concordo com o uso destes dados apenas para a clínica responder ao meu contato.</span></label><span class="erro" id="erro-consentimento"></span></div>
             <p class="erro-geral" id="erro-geral" role="alert"></p>

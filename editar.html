@@ -236,7 +236,7 @@ const C = {
   encarregadoNome: ['Encarregado de dados (DPO)', 'Pessoa responsável pelos dados pessoais (LGPD).'], encarregadoEmail: ['E-mail do encarregado'], prazoRetencaoMeses: ['Meses que as mensagens ficam guardadas'], atualizadoEm: ['Data das políticas', 'Ex.: 11/11/2026'],
   scriptUrl: ['Script de estatística', 'Deixe vazio se não usar. Ao preencher, o aviso de cookies passa a aparecer.', 'largo'],
   tema: ['Cores do site', '', 'tema'],
-  rotuloTopo: ['Linha acima da frase principal', 'Ex.: Clínica geral · Estética · Centro, São Paulo/SP', 'largo'], abaClinica: ['Nome da aba 1'], abaEstetica: ['Nome da aba 2']
+  rotuloTopo: ['Linha acima da frase principal', 'Ex.: Cirurgia cardiovascular · Estética · Jardins, São Paulo/SP', 'largo'], abaClinica: ['Nome da aba 1'], abaEstetica: ['Nome da aba 2']
 };
 const rotuloAuto = k => { const m = k.match(/^(comecar|servicos|equipe|convenios|duvidas|contato)(Rotulo|Titulo|Texto)$/); if (!m) return null;
   const s = { comecar: 'Por onde começar', servicos: 'Serviços', equipe: 'Equipe', convenios: 'Convênios', duvidas: 'Dúvidas', contato: 'Contato' }[m[1]];
@@ -252,7 +252,7 @@ const PAGS = [
   { id: 'textos', t: 'Topo e textos', d: 'Números do topo e os títulos e textos de cada seção.', blocos: [['Números do topo', 'numeros', 'lista'], ['Textos das seções', 'textos', null]] },
   { id: 'horarios', t: 'Horários', d: 'Quando a clínica atende e como o paciente agenda.', blocos: [['Horários de atendimento', 'horarios', 'lista'], ['Agendamento', 'agendamento', null]] },
   { id: 'medicos', t: 'Equipe', d: 'Médicos e outros profissionais. Especialidade só aparece com RQE.', blocos: [['Médicos', 'medicos', 'lista'], ['Outros profissionais', 'outrosProfissionais', 'lista', 'Nutricionista, enfermeiro, fisioterapeuta... sempre com o conselho.']] },
-  { id: 'servicos', t: 'Serviços', d: 'Aba "Clínica geral" do site.', blocos: [['Serviços de clínica geral', 'servicos', 'lista']] },
+  { id: 'servicos', t: 'Serviços', d: 'Aba 1 do site (Cardiovascular).', blocos: [['Serviços cardiovasculares', 'servicos', 'lista']] },
   { id: 'estetica', t: 'Estética', d: 'Aba "Estética". O aviso de que os resultados variam é fixo (CFM).', blocos: [['Procedimentos estéticos', 'estetica', 'lista']] },
   { id: 'guia', t: 'Por onde começar', d: 'As opções do bloco "O que você procura?".', blocos: [['Opções', 'caminhos', 'lista']] },
   { id: 'convenios', t: 'Convênios e dúvidas', d: 'Planos aceitos e perguntas frequentes.', blocos: [['Convênios', 'convenios', 'tags'], ['Perguntas frequentes', 'perguntas', 'lista']] },

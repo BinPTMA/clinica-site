@@ -186,7 +186,7 @@
       tabs.forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; });
       gp.setAttribute('aria-labelledby', `gt-${i}`);
       gp.innerHTML = `<span class="rotulo">${esc(c.area)}</span><h3>${esc(c.opcao)}</h3><p>${esc(c.explica)}</p>
-        ${quem.length ? `<div><span class="rotulo" style="display:block;margin-bottom:10px">Quem atende</span><div class="quem-atende">${quem.map(m => `<a href="#equipe" data-area="${esc(c.area)}"><i aria-hidden="true">${esc(iniciais(m.nome))}</i><span>${esc(m.nome)}<small>CRM/${esc(m.uf)} ${esc(m.crm)}</small></span></a>`).join('')}</div></div>` : ''}
+        ${quem.length ? `<div><span class="rotulo" style="display:block;margin-bottom:10px">Quem atende</span><div class="quem-atende">${quem.map(m => `<a href="#equipe" data-area="${esc(c.area)}"><i aria-hidden="true">${m.foto ? `<img src="${esc(m.foto)}" alt="" loading="lazy" width="32" height="32">` : esc(iniciais(m.nome))}</i><span>${esc(m.nome)}<small>CRM/${esc(m.uf)} ${esc(m.crm)}</small></span></a>`).join('')}</div></div>` : ''}
         <div class="acoes"><a class="btn btn-escuro" href="${esc(zapServico(c.agendar || c.opcao))}" target="_blank" rel="noopener">Agendar ${esc(c.agendar || c.opcao)} ${ic.seta}</a></div>`;
       $$('[data-area]', gp).forEach(a => a.addEventListener('click', () => $$('#filtros-equipe button').find(b => b.textContent === a.dataset.area)?.click()));
     };

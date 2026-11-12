@@ -560,3 +560,9 @@ em.serif, .serif { font-family: var(--serif); font-style: italic; font-weight: 4
 .medico:hover .foto img { transform: scale(1.05); }
 .perguntas details { transition: background .25s; }
 .perguntas details:hover { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--destaque) 5%, transparent), transparent); }
+/* frase principal com palavra longa ("cardiovascular") não pode alargar a coluna da foto */
+.abertura .envolve > * { min-width: 0; }
+.abertura h1 { overflow-wrap: break-word; hyphens: auto; }
+.abertura .painel-foto { width: 100%; max-width: 100%; }
+.quem-atende i { overflow: hidden; }
+.quem-atende i img { width: 100%; height: 100%; object-fit: cover; }
