@@ -535,8 +535,8 @@ em.serif, .serif { font-family: var(--serif); font-style: italic; font-weight: 4
 [data-tema="marfim"] .btn-escuro:hover { background: #4a3a28; }
 [data-tema="marfim"] .hoje-status.aberto i { background: var(--verde); box-shadow: 0 0 0 4px rgba(90,124,86,.18); }
 [data-tema="marfim"] .guia-opcoes button[aria-selected="true"] { background: var(--tinta); }
-[data-tema="marfim"] .filtros button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); }
-[data-tema="marfim"] .selo { background: #eef1ea; border-color: #cdd8ca; color: #48623f; }
+[data-tema="marfim"] .filtros button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fffcf7; }
+[data-tema="marfim"] .selo { background: rgba(255,252,247,.92); border-color: #e4d9cc; color: #855f30; backdrop-filter: blur(6px); }
 [data-tema="marfim"] .tile-ic { background: rgba(196,147,90,.12); color: var(--destaque); }
 [data-tema="marfim"] .tile:hover .tile-ic { background: var(--caramelo); color: #fff; }
 [data-tema="marfim"] .medico .foto { color: var(--destaque); }

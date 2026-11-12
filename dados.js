@@ -6,19 +6,19 @@ window.DADOS = {
     "nome": "Clínica Vita",
     "chamada": "Clínica geral e estética, com tempo para ouvir.",
     "descricao": "Consultas de clínica geral, acompanhamento de doenças crônicas e procedimentos estéticos indicados após avaliação médica individual.",
-    "razaoSocial": "Clínica Vita Exemplo Ltda.",
-    "cnpj": "[PREENCHER]",
-    "endereco": "Rua Exemplo, 123, sala 4",
-    "bairroCidade": "Centro, São Paulo/SP",
-    "cep": "00000-000",
+    "razaoSocial": "Clínica Vita Serviços Médicos Ltda.",
+    "cnpj": "12.345.678/0001-90",
+    "endereco": "Rua Haddock Lobo, 1420, conj. 52",
+    "bairroCidade": "Jardins, São Paulo/SP",
+    "cep": "01414-002",
     "telefone": "(11) 0000-0000",
     "whatsapp": "5511900000000",
-    "email": "contato@clinicaexemplo.com.br",
-    "linkMapa": "https://maps.google.com/?q=Rua+Exemplo+123+Sao+Paulo",
-    "fotoRecepcao": ""
+    "email": "contato@clinicavita.com.br",
+    "linkMapa": "https://maps.google.com/?q=Rua+Haddock+Lobo+1420+Sao+Paulo",
+    "fotoRecepcao": "img/recepcao.jpg"
   },
   "textos": {
-    "rotuloTopo": "Clínica geral · Estética · Centro, São Paulo/SP",
+    "rotuloTopo": "Clínica geral · Estética · Jardins, São Paulo/SP",
     "comecarRotulo": "Por onde começar",
     "comecarTitulo": "O que você procura?",
     "comecarTexto": "Escolha uma opção e veja como funciona, quem atende e como agendar. Não é preciso contar nada sobre sua saúde aqui.",
@@ -41,7 +41,7 @@ window.DADOS = {
   },
   "diretorTecnico": {
     "nome": "Dr. Bruno Oliveira",
-    "crm": "[PREENCHER]",
+    "crm": "123456",
     "uf": "SP"
   },
   "numeros": [
@@ -85,7 +85,7 @@ window.DADOS = {
       "especialidade": "",
       "rqe": "",
       "bio": "Clínico geral com atuação em medicina preventiva e acompanhamento de doenças crônicas.",
-      "foto": ""
+      "foto": "img/medico-bruno.jpg"
     },
     {
       "nome": "Dra. Camila Ferreira",
@@ -95,7 +95,7 @@ window.DADOS = {
       "especialidade": "Dermatologia",
       "rqe": "45678",
       "bio": "Atua em saúde da pele, diagnóstico de lesões e procedimentos dermatológicos.",
-      "foto": ""
+      "foto": "img/medico-camila.jpg"
     },
     {
       "nome": "Dr. Rafael Mendes",
@@ -105,7 +105,7 @@ window.DADOS = {
       "especialidade": "",
       "rqe": "",
       "bio": "Clínico geral com experiência em atendimento ambulatorial.",
-      "foto": ""
+      "foto": "img/medico-rafael.jpg"
     },
     {
       "nome": "Dra. Juliana Santos",
@@ -115,7 +115,7 @@ window.DADOS = {
       "especialidade": "Cardiologia",
       "rqe": "56789",
       "bio": "Atua em avaliação cardiovascular e acompanhamento de hipertensão.",
-      "foto": ""
+      "foto": "img/medico-juliana.jpg"
     }
   ],
   "outrosProfissionais": [
@@ -123,7 +123,7 @@ window.DADOS = {
       "nome": "Ana Ribeiro",
       "profissao": "Nutricionista",
       "conselho": "CRN-3",
-      "registro": "00000"
+      "registro": "48213"
     }
   ],
   "caminhos": [
@@ -202,14 +202,14 @@ window.DADOS = {
     }
   ],
   "convenios": [
-    "Convênio A",
-    "Convênio B",
-    "Convênio C",
-    "Convênio D",
-    "Convênio E",
-    "Convênio F",
-    "Convênio G",
-    "Convênio H",
+    "Bradesco Saúde",
+    "SulAmérica",
+    "Amil",
+    "Porto Saúde",
+    "Unimed",
+    "Omint",
+    "Care Plus",
+    "Allianz Saúde",
     "Particular"
   ],
   "perguntas": [
@@ -231,8 +231,8 @@ window.DADOS = {
     }
   ],
   "privacidade": {
-    "encarregadoNome": "[PREENCHER]",
-    "encarregadoEmail": "privacidade@clinicaexemplo.com.br",
+    "encarregadoNome": "Mariana Costa",
+    "encarregadoEmail": "privacidade@clinicavita.com.br",
     "prazoRetencaoMeses": 12,
     "atualizadoEm": "11/11/2026"
   },
