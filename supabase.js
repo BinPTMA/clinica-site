@@ -1,8 +1,8 @@
 // Liga o site ao Supabase quando ele está publicado (Netlify ou outra hospedagem sem servidor).
 // Preencha as 3 linhas abaixo. Enquanto estiverem como estão, tudo funciona como antes, pelo node server.js.
-const SUPA_URL = 'https://SEU-PROJETO.supabase.co';          // Supabase > Project Settings > API > Project URL
-const SUPA_CHAVE = 'COLE-AQUI-A-CHAVE-PUBLISHABLE';          // a chave "publishable" (anon). Nunca a "secret".
-const SUPA_EMAIL = 'email-do-editor@exemplo.com';            // o e-mail do usuário criado em Authentication > Users
+const SUPA_URL = 'https://okrhxnraqpgihfgyxucg.supabase.co';          // Supabase > Project Settings > API > Project URL
+const SUPA_CHAVE = 'sb_publishable_zeUzLU40vu_f9_QA0uN8Tw_aEE3kp_L';          // a chave "publishable" (anon). Nunca a "secret".
+const SUPA_EMAIL = 'fjnascimento2207@gmail.com';            // o e-mail do usuário criado em Authentication > Users
 
 (() => {
   if (SUPA_URL.includes('SEU-PROJETO')) return;
