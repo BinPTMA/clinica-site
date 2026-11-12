@@ -236,6 +236,9 @@ const C = {
   encarregadoNome: ['Encarregado de dados (DPO)', 'Pessoa responsável pelos dados pessoais (LGPD).'], encarregadoEmail: ['E-mail do encarregado'], prazoRetencaoMeses: ['Meses que as mensagens ficam guardadas'], atualizadoEm: ['Data das políticas', 'Ex.: 11/11/2026'],
   scriptUrl: ['Script de estatística', 'Deixe vazio se não usar. Ao preencher, o aviso de cookies passa a aparecer.', 'largo'],
   tema: ['Cores do site', '', 'tema'],
+  videoRecepcao: ['Vídeo da recepção (opcional)', 'Link de um vídeo .mp4 curto, sem som. Se preencher, aparece no lugar da foto do topo.', 'largo'], legenda: ['Legenda', 'Descreve a foto (lida por quem usa leitor de tela).', 'largo'],
+  bannerRotulo: ['Faixa da equipe: rótulo'], bannerTitulo: ['Faixa da equipe: frase', 'A última palavra sai em itálico.', 'largo'],
+  galeriaRotulo: ['Galeria: rótulo'], galeriaTitulo: ['Galeria: título', 'A última palavra sai em itálico.'], galeriaTexto: ['Galeria: texto', '', 'longo'],
   rotuloTopo: ['Linha acima da frase principal', 'Ex.: Cirurgia cardiovascular · Estética · Jardins, São Paulo/SP', 'largo'], abaClinica: ['Nome da aba 1'], abaEstetica: ['Nome da aba 2']
 };
 const rotuloAuto = k => { const m = k.match(/^(comecar|servicos|equipe|convenios|duvidas|contato)(Rotulo|Titulo|Texto)$/); if (!m) return null;
@@ -248,12 +251,13 @@ const cfg = (k, p = '') => C[p.replace(/\.\d+\./, '.')] || C[k] || rotuloAuto(k)
 const PAGS = [
   { id: 'geral', t: 'Visão geral', d: 'O que falta antes de publicar e o que chegou pelo site.' },
   { grupo: 'Conteúdo' },
-  { id: 'clinica', t: 'Clínica', d: 'Nome, contato, endereço e dados legais que aparecem no rodapé.', blocos: [['Aparência', 'aparencia', null, 'Troque as cores do site inteiro. O visual anterior continua disponível.'], ['Identidade', 'clinica', ['nome', 'chamada', 'descricao', 'fotoRecepcao']], ['Contato e endereço', 'clinica', ['telefone', 'whatsapp', 'email', 'endereco', 'bairroCidade', 'cep', 'linkMapa']], ['Dados legais', 'clinica', ['razaoSocial', 'cnpj'], 'Obrigatórios no rodapé (CFM e Código do Consumidor).'], ['Diretor técnico médico', 'diretorTecnico', null, 'Aparece no rodapé de todas as páginas (exigência do CFM).']] },
+  { id: 'clinica', t: 'Clínica', d: 'Nome, contato, endereço e dados legais que aparecem no rodapé.', blocos: [['Aparência', 'aparencia', null, 'Troque as cores do site inteiro. O visual anterior continua disponível.'], ['Identidade', 'clinica', ['nome', 'chamada', 'descricao', 'fotoRecepcao', 'videoRecepcao']], ['Contato e endereço', 'clinica', ['telefone', 'whatsapp', 'email', 'endereco', 'bairroCidade', 'cep', 'linkMapa']], ['Dados legais', 'clinica', ['razaoSocial', 'cnpj'], 'Obrigatórios no rodapé (CFM e Código do Consumidor).'], ['Diretor técnico médico', 'diretorTecnico', null, 'Aparece no rodapé de todas as páginas (exigência do CFM).']] },
   { id: 'textos', t: 'Topo e textos', d: 'Números do topo e os títulos e textos de cada seção.', blocos: [['Números do topo', 'numeros', 'lista'], ['Textos das seções', 'textos', null]] },
   { id: 'horarios', t: 'Horários', d: 'Quando a clínica atende e como o paciente agenda.', blocos: [['Horários de atendimento', 'horarios', 'lista'], ['Agendamento', 'agendamento', null]] },
   { id: 'medicos', t: 'Equipe', d: 'Médicos e outros profissionais. Especialidade só aparece com RQE.', blocos: [['Médicos', 'medicos', 'lista'], ['Outros profissionais', 'outrosProfissionais', 'lista', 'Nutricionista, enfermeiro, fisioterapeuta... sempre com o conselho.']] },
   { id: 'servicos', t: 'Serviços', d: 'Aba 1 do site (Cardiovascular).', blocos: [['Serviços cardiovasculares', 'servicos', 'lista']] },
   { id: 'estetica', t: 'Estética', d: 'Aba "Estética". O aviso de que os resultados variam é fixo (CFM).', blocos: [['Procedimentos estéticos', 'estetica', 'lista']] },
+  { id: 'galeria', t: 'Galeria', d: 'Fotos do espaço na grade de revista. A 1ª fica alta, a 2ª larga.', blocos: [['Fotos do espaço', 'galeria', 'lista']] },
   { id: 'guia', t: 'Por onde começar', d: 'As opções do bloco "O que você procura?".', blocos: [['Opções', 'caminhos', 'lista']] },
   { id: 'convenios', t: 'Convênios e dúvidas', d: 'Planos aceitos e perguntas frequentes.', blocos: [['Convênios', 'convenios', 'tags'], ['Perguntas frequentes', 'perguntas', 'lista']] },
   { grupo: 'Sistema' },
@@ -262,7 +266,7 @@ const PAGS = [
 ];
 const ICONE_PAG = { geral: 'geral', clinica: 'clinica', textos: 'textos', horarios: 'horarios', medicos: 'medicos', servicos: 'servicos', estetica: 'estetica', guia: 'guia', convenios: 'convenios', privacidade: 'privacidade', msgs: 'msgs' };
 const tituloItem = (k, it) => ({ medicos: [it.nome, it.especialidade && it.rqe ? `${it.especialidade} · RQE ${it.rqe}` : `CRM/${it.uf || '?'} ${it.crm || '?'}`], outrosProfissionais: [it.nome, `${it.profissao || ''} ${it.conselho || ''}`], numeros: [it.valor, it.rotulo], horarios: [it.dias, `${it.abre} às ${it.fecha}`], servicos: [it.titulo, it.texto], estetica: [it.titulo, it.quemRealiza], caminhos: [it.opcao, it.area], perguntas: [it.pergunta, it.resposta] }[k] || [Object.values(it)[0], '']);
-const ADD = { medicos: 'Adicionar médico', outrosProfissionais: 'Adicionar profissional', numeros: 'Adicionar número', horarios: 'Adicionar horário', servicos: 'Adicionar serviço', estetica: 'Adicionar procedimento', caminhos: 'Adicionar opção', perguntas: 'Adicionar pergunta' };
+const ADD = { medicos: 'Adicionar médico', outrosProfissionais: 'Adicionar profissional', numeros: 'Adicionar número', horarios: 'Adicionar horário', servicos: 'Adicionar serviço', estetica: 'Adicionar procedimento', caminhos: 'Adicionar opção', perguntas: 'Adicionar pergunta', galeria: 'Adicionar foto' };
 
 const pega = p => p.split('.').reduce((o, k) => o?.[k], W);
 const poe = (p, v) => { const ks = p.split('.'), u = ks.pop(); ks.reduce((o, k) => o[k], W)[u] = v; };

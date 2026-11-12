@@ -228,14 +228,8 @@ em.serif, .serif { font-family: var(--serif); font-style: italic; font-weight: 4
 .legal b { color: var(--esc-forte); font-weight: 600; }
 @media (max-width: 860px) { .rodape .grade { grid-template-columns: 1fr 1fr; } .rodape .grade > :first-child { grid-column: 1 / -1; } }
 
-/* Barra fixa no celular */
+/* Barra fixa no celular: ver "barra de baixo estilo app" no fim do arquivo */
 .barra-movel { display: none; }
-@media (max-width: 700px) {
-  .barra-movel { display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--fundo) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--linha); }
-  .barra-movel .btn { flex: 1; padding: 0 14px; white-space: nowrap; }
-  .barra-movel .btn-escuro { flex: 1.5; }
-  body { padding-bottom: 76px; }
-}
 
 /* Banner de cookies */
 .cookies { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 60; max-width: 560px; margin-left: auto; background: var(--branco); border: 1px solid var(--linha); border-radius: var(--raio); padding: 20px; box-shadow: 0 16px 40px rgba(var(--sombra-rgb),.16); display: grid; gap: 14px; font-size: 14px; }
@@ -566,3 +560,112 @@ em.serif, .serif { font-family: var(--serif); font-style: italic; font-weight: 4
 .abertura .painel-foto { width: 100%; max-width: 100%; }
 .quem-atende i { overflow: hidden; }
 .quem-atende i img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== Ideias aprovadas em 12/11 (1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15) ===== */
+:root {
+  --cor-cardio: #8a3a40; --cor-cardio-claro: #d98f94; --cor-est: #a0645f; --cor-est-claro: #e6b3ab;
+  --curva: clamp(28px, 5vw, 64px);
+}
+
+/* 6) textura de papel no fundo (só no tema marfim) */
+[data-tema="marfim"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* 7) divisões em curva entre o claro e o escuro */
+main .secao.escuro { border-radius: 50% 50% 50% 50% / var(--curva) var(--curva) var(--curva) var(--curva); }
+.rodape { border-radius: 50% 50% 0 0 / var(--curva) var(--curva) 0 0; }
+
+/* 13) títulos editoriais: serifa grande */
+.cab-secao h2, .h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; line-height: .98; }
+.cab-secao h2 { font-size: clamp(40px, 5.6vw, 74px); }
+.h2 { font-size: clamp(36px, 4.4vw, 58px); }
+.cab-secao h2 .serif, .h2 .serif { font-size: 1em; }
+
+/* 1) linha de batimento no começo de cada seção */
+.ecg-sep { display: flex; align-items: center; height: 40px; margin-bottom: clamp(18px, 2.5vw, 30px); color: var(--caramelo); }
+.ecg-sep svg { width: 220px; height: 40px; flex: none; overflow: visible; }
+.ecg-sep path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 340; stroke-dashoffset: 340; transition: stroke-dashoffset 1.3s cubic-bezier(.6,.1,.3,1); }
+.ecg-sep i { flex: 1; height: 1.6px; margin-top: 8px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 1.1s cubic-bezier(.3,.1,.2,1) 1s; border-radius: 2px; opacity: .55; }
+.ecg-sep.visto path { stroke-dashoffset: 0; }
+.ecg-sep.visto i { transform: none; }
+
+/* 3) foto do topo com movimento lento de câmera (ou vídeo, se cadastrado) */
+.painel-foto video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.painel-foto.com-foto img { animation: camera 18s ease-in-out infinite alternate; transform-origin: 60% 40%; }
+@keyframes camera { from { transform: scale(1.02); } to { transform: scale(1.14) translate(-2.5%, -1.5%); } }
+
+/* 8) ilustração anatômica nos cartões de serviço; 12) cor de cada área */
+#pn-clinica { --acento: var(--cor-cardio-claro); }
+#pn-estetica { --acento: var(--cor-est-claro); }
+.cartao-est { overflow: hidden; }
+.cartao-est > :not(.ilustra) { position: relative; z-index: 1; }
+.cartao-est .ilustra { position: absolute; right: -8px; bottom: -8px; width: 138px; height: 138px; fill: none; stroke: var(--acento, var(--caramelo)); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 720; stroke-dashoffset: 720; opacity: .5; transition: stroke-dashoffset 1.6s cubic-bezier(.4,.1,.2,1), opacity .4s; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  .cartao-est:hover .ilustra, .cartao-est:focus-within .ilustra { stroke-dashoffset: 0; opacity: .9; }
+}
+@media (hover: none), (pointer: coarse) { .cartao-est .ilustra.visto { stroke-dashoffset: 0; } }
+.cartao-est .n, .agendar-link svg { color: var(--acento, inherit); }
+.abas button::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; background: var(--cor-cardio-claro); }
+.abas button#aba-estetica::before { background: var(--cor-est-claro); }
+.abas button#aba-clinica[aria-selected="true"]::before { background: var(--cor-cardio); }
+.abas button#aba-estetica[aria-selected="true"]::before { background: var(--cor-est); }
+.guia-painel.area-cardio > .rotulo:first-child { color: var(--cor-cardio); }
+.guia-painel.area-est > .rotulo:first-child { color: var(--cor-est); }
+.medico.area-cardio .esp { color: var(--cor-cardio); }
+.medico.area-est .esp { color: var(--cor-est); }
+
+/* 10) faixa da equipe */
+.banner-equipe { position: relative; border-radius: calc(var(--raio) + 6px); overflow: hidden; min-height: clamp(220px, 28vw, 340px); margin-bottom: clamp(36px, 5vw, 64px); display: grid; }
+.banner-fotos { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.banner-fotos img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; filter: saturate(.85) sepia(.1); }
+.banner-equipe::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(31,23,14,.86) 0%, rgba(31,23,14,.45) 50%, rgba(31,23,14,.05) 100%); }
+.banner-txt { position: relative; z-index: 1; align-self: center; padding: clamp(22px, 4vw, 48px); max-width: 560px; color: #fffcf7; }
+.banner-txt .rotulo { color: var(--caramelo) !important; }
+.banner-txt p { font: 400 clamp(30px, 4vw, 52px)/1 var(--serif); letter-spacing: -.02em; margin-top: 10px; }
+.banner-txt p .serif { color: var(--caramelo); }
+@media (max-width: 700px) { .banner-fotos { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .banner-equipe { min-height: 320px; } .banner-equipe::after { background: linear-gradient(0deg, rgba(31,23,14,.9) 0%, rgba(31,23,14,.3) 75%); } .banner-txt { align-self: end; } }
+
+/* 11) galeria em grade de revista */
+.editorial { display: grid; grid-template-columns: 1.15fr 1fr 1fr; grid-auto-rows: clamp(170px, 19vw, 260px); gap: clamp(10px, 1.4vw, 16px); }
+.editorial figure { position: relative; margin: 0; border-radius: var(--raio); overflow: hidden; background: var(--linha); }
+.editorial figure.alta { grid-row: span 2; border-radius: 999px 999px var(--raio) var(--raio); }
+.editorial figure.larga { grid-column: span 2; }
+.editorial img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.editorial figure:hover img { transform: scale(1.04); }
+.editorial figcaption { position: absolute; left: 12px; bottom: 12px; font-size: 12.5px; font-weight: 600; color: var(--tinta); background: color-mix(in srgb, var(--branco) 88%, transparent); backdrop-filter: blur(6px); padding: 5px 11px; border-radius: 999px; }
+@media (max-width: 700px) { .editorial { grid-template-columns: 1fr 1fr; grid-auto-rows: 150px; } .editorial figure.alta { border-radius: 120px 120px var(--raio) var(--raio); } .editorial figcaption { font-size: 11px; left: 8px; bottom: 8px; } }
+
+/* 2) barra de baixo estilo app (celular) */
+@media (max-width: 700px) {
+  .barra-movel { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--branco) 90%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--linha); }
+  .barra-movel a { display: grid; justify-items: center; gap: 3px; padding: 6px 0 4px; color: var(--suave); text-decoration: none; font-size: 10.5px; font-weight: 600; letter-spacing: .01em; position: relative; }
+  .barra-movel a svg { width: 24px; height: 24px; transition: transform .25s; }
+  .barra-movel a.on { color: var(--tinta); }
+  .barra-movel a.on svg { stroke-width: 2.1; transform: translateY(-1px); }
+  .barra-movel a.on::after { content: ""; position: absolute; top: 0; width: 4px; height: 4px; border-radius: 50%; background: var(--caramelo); }
+  .barra-movel .bm-agendar { align-self: center; padding: 0; }
+  .barra-movel .bm-agendar span { width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; background: var(--tinta); color: #fffcf7; box-shadow: 0 8px 20px rgba(var(--sombra-rgb), .25); transform: translateY(-8px); }
+  .barra-movel .bm-agendar svg { width: 24px; height: 24px; stroke-width: 2.2; }
+  body { padding-bottom: 82px; }
+}
+
+/* 14) cursor da clínica (só computador com mouse) */
+.cursor { position: fixed; left: 0; top: 0; z-index: 90; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--caramelo); pointer-events: none; opacity: 0; transition: width .22s, height .22s, margin .22s, background .22s, border-color .22s, opacity .2s; border: 1px solid transparent; }
+.cursor.ativo { opacity: 1; }
+.cursor.grande { width: 44px; height: 44px; margin: -22px 0 0 -22px; background: rgba(196,147,90,.16); border-color: var(--caramelo); }
+.cursor.aperta { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+.cursor.esconde { opacity: 0; }
+.com-cursor, .com-cursor a, .com-cursor button, .com-cursor summary, .com-cursor label, .com-cursor [role=tab] { cursor: none; }
+.com-cursor input, .com-cursor textarea, .com-cursor select { cursor: auto; }
+
+/* 15) abertura com o monograma */
+.splash { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--fundo); transition: opacity .55s ease; }
+.splash svg { width: 76px; height: 76px; animation: bate 1.05s ease-in-out; }
+.splash .pulso { stroke-dasharray: 60; stroke-dashoffset: 60; animation: traco .8s .15s ease-out forwards; }
+.splash.some { opacity: 0; pointer-events: none; }
+@keyframes bate { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.12); } 34% { transform: scale(.97); } 50% { transform: scale(1.05); } }
+@keyframes traco { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) { .ecg-sep path { stroke-dashoffset: 0; } .ecg-sep i { transform: none; } .cartao-est .ilustra { stroke-dashoffset: 0; } }
+.duas-col > .ecg-sep { grid-column: 1 / -1; }
+@media (max-width: 520px) { .numeros { grid-template-columns: repeat(3, 1fr); } .numeros div { padding-right: 8px; } .numeros div + div { padding-left: 12px; } .numeros b { font-size: 30px; } .numeros span { font-size: 12.5px; line-height: 1.35; display: block; } }
+.editorial figure.larga img { object-position: center 72%; }

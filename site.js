@@ -3,6 +3,18 @@
   // Dentro do painel (index.html?previa) mostra o que está sendo editado, antes de salvar
   const D = (() => { try { if (location.search.includes('previa') && parent !== window && parent.__PREVIA__) return parent.__PREVIA__; } catch {} return window.DADOS; })();
   const C = D.clinica, T = D.textos || {};
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const previa = location.search.includes('previa');
+  try {
+    if (!calmo && !previa && document.querySelector('.abertura') && !sessionStorage.getItem('abertura-vista')) {
+      sessionStorage.setItem('abertura-vista', '1');
+      const sp = document.createElement('div');
+      sp.className = 'splash'; sp.setAttribute('aria-hidden', 'true');
+      sp.innerHTML = '<svg viewBox="0 0 54 54"><rect width="54" height="54" rx="14" fill="#2c2013"/><path d="M15 17l12 22 12-22" fill="none" stroke="#fffcf7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path class="pulso" d="M9 33h9l3-5 4 9 3-4h17" fill="none" stroke="#c4935a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      document.body.appendChild(sp);
+      setTimeout(() => { sp.classList.add('some'); setTimeout(() => sp.remove(), 600); }, 1150);
+    }
+  } catch {}
   // Tema de cores escolhido no painel (marfim ou pedra). O tema "pedra" é o visual cinza original.
   document.documentElement.dataset.tema = D.aparencia?.tema || 'marfim';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--fundo').trim());
@@ -40,7 +52,8 @@
 
   /* Foto da recepção */
   const pf = $('#painel-foto');
-  if (pf && C.fotoRecepcao) { pf.insertAdjacentHTML('afterbegin', `<img src="${esc(C.fotoRecepcao)}" alt="Recepção da ${esc(C.nome)}" fetchpriority="high">`); pf.classList.add('com-foto'); }
+  if (pf && C.videoRecepcao && !calmo) { pf.insertAdjacentHTML('afterbegin', `<video src="${esc(C.videoRecepcao)}"${C.fotoRecepcao ? ` poster="${esc(C.fotoRecepcao)}"` : ''} autoplay muted loop playsinline aria-label="Vídeo da recepção da ${esc(C.nome)}"></video>`); pf.classList.add('com-foto', 'com-video'); }
+  else if (pf && C.fotoRecepcao) { pf.insertAdjacentHTML('afterbegin', `<img src="${esc(C.fotoRecepcao)}" alt="Recepção da ${esc(C.nome)}" fetchpriority="high">`); pf.classList.add('com-foto'); }
 
   /* Cabeçalho */
   const topo = $('#topo');
@@ -103,17 +116,46 @@
   put('#numeros', D.numeros.filter(n => n.valor).map(n => `<div><b>${esc(n.valor)}</b><span>${esc(n.rotulo)}</span></div>`).join(''));
   const fx = $('#faixa');
   if (fx) { const itens = [...D.servicos, ...D.estetica].map(s => `<span>${esc(s.titulo)}</span>`).join('') + `<span><em>${esc(C.nome)}</em></span>`; fx.innerHTML = itens + itens; }
-  put('#lista-servicos', D.servicos.map((s, i) => `<article class="cartao-est"><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${esc(s.titulo)}</h3><p>${esc(s.texto)}</p>
+  const des = d => `<svg class="ilustra" viewBox="0 0 120 120" aria-hidden="true">${d}</svg>`;
+  const ILUSTRA = [
+    [/valva/i, '<circle cx="60" cy="60" r="38"/><path d="M60 22v38L28 80M60 60l32 20"/><path d="M42 30c6 10 6 20 0 30M78 30c-6 10-6 20 0 30"/>'],
+    [/aorta/i, '<path d="M38 112V64c0-26 14-42 34-42s28 14 28 30v60"/><path d="M50 22V6M64 20V4M78 24V8"/><path d="M52 112V66c0-16 8-28 20-28s16 8 16 18v56"/>'],
+    [/revasc|ponte|safena/i, '<path d="M60 104C30 84 14 64 14 44c0-14 10-24 23-24 10 0 18 6 23 15 5-9 13-15 23-15 13 0 23 10 23 24 0 20-16 40-46 60z"/><path d="M30 34c10 4 18 18 22 34s10 22 22 24" stroke-dasharray="4 5"/><path d="M80 30c-6 14-6 30 4 46"/>'],
+    [/exame|eletro|eco|holter/i, '<rect x="10" y="22" width="100" height="70" rx="10"/><path d="M18 62h22l6-12 8 26 8-34 7 20h33"/><path d="M44 104h32"/>'],
+    [/pr[eé]-?oper|preparo/i, '<rect x="26" y="16" width="68" height="92" rx="8"/><path d="M46 16v-6h28v6"/><path d="M60 82c-12-8-18-15-18-23 0-6 4-10 9-10 4 0 7 2 9 6 2-4 5-6 9-6 5 0 9 4 9 10 0 8-6 15-18 23z"/>'],
+    [/p[oó]s-?oper|acompanha|retorno/i, '<rect x="14" y="22" width="92" height="84" rx="10"/><path d="M14 44h92M38 12v18M82 12v18"/><path d="M44 74l10 10 22-22"/>'],
+    [/toxina/i, '<path d="M78 16l26 26M86 24L40 70l-10 2-8 18 18-8 2-10 46-46"/><path d="M60 50l10 10M52 58l10 10"/>'],
+    [/preench|hialur/i, '<path d="M60 12C44 36 30 54 30 72a30 30 0 0 0 60 0c0-18-14-36-30-60z"/><path d="M46 76c0 8 6 14 14 14"/>'],
+    [/bioestim|col[aá]geno/i, '<path d="M14 40c16-10 30 10 46 0s30 10 46 0M14 60c16-10 30 10 46 0s30 10 46 0M14 80c16-10 30 10 46 0s30 10 46 0"/>'],
+    [/peeling/i, '<path d="M16 86l44-22 44 22-44 22z"/><path d="M16 66l44-22 44 22"/><path d="M16 46l44-22 44 22"/>'],
+    [/cicatri/i, '<path d="M14 60c30-14 62-14 92 0"/><path d="M28 46l6 22M44 42l4 24M60 40v24M76 42l-4 24M92 46l-6 22"/>'],
+    [/est[eé]t|pele/i, '<path d="M70 14c-24 0-38 18-38 40 0 10-8 18-12 24 6 2 10 4 10 10v6c0 6 6 10 14 10h10v10"/><path d="M70 14c18 0 30 14 30 32"/>'],
+    [/./, '<path d="M60 104C30 84 14 64 14 44c0-14 10-24 23-24 10 0 18 6 23 15 5-9 13-15 23-15 13 0 23 10 23 24 0 20-16 40-46 60z"/><path d="M26 58h16l6-10 8 20 6-14 4 4h28"/>']
+  ];
+  const ilustraDe = t => des(ILUSTRA.find(([r]) => r.test(t))[1]);
+  const ehEstetica = a => /dermat|est[eé]t/i.test(a || '');
+  put('#lista-servicos', D.servicos.map((s, i) => `<article class="cartao-est">${ilustraDe(s.titulo)}<span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${esc(s.titulo)}</h3><p>${esc(s.texto)}</p>
     <a class="agendar-link" href="${esc(zapServico(s.titulo))}" target="_blank" rel="noopener">Agendar ${ic.seta}</a></article>`).join(''));
-  put('#lista-estetica', D.estetica.map(s => `<article class="cartao-est"><h3>${esc(s.titulo)}</h3><p>${esc(s.texto)}</p>${s.quemRealiza ? `<div class="quem">Quem realiza: <b>${esc(s.quemRealiza)}</b></div>` : ''}
+  put('#lista-estetica', D.estetica.map(s => `<article class="cartao-est">${ilustraDe(s.titulo + ' estética')}<h3>${esc(s.titulo)}</h3><p>${esc(s.texto)}</p>${s.quemRealiza ? `<div class="quem">Quem realiza: <b>${esc(s.quemRealiza)}</b></div>` : ''}
     <a class="agendar-link" href="${esc(zapServico(`avaliação para ${s.titulo}`))}" target="_blank" rel="noopener">Agendar avaliação ${ic.seta}</a></article>`).join(''));
   put('#lista-equipe', D.medicos.map(m => {
     // CFM: especialidade só aparece com RQE. Sem RQE, aparece como médico/médica.
     const esp = m.especialidade && m.rqe ? `${esc(m.especialidade)} · RQE ${esc(m.rqe)}` : (/^Dra\b/i.test(m.nome) ? 'Médica' : 'Médico');
-    return `<article class="medico" data-area="${esc(areaDe(m))}"><div class="foto">${m.foto ? `<img src="${esc(m.foto)}" alt="Foto de ${esc(m.nome)}" loading="lazy" width="480" height="408">` : `<span aria-hidden="true">${esc(iniciais(m.nome))}</span>`}</div>
+    return `<article class="medico ${ehEstetica(areaDe(m)) ? 'area-est' : 'area-cardio'}" data-area="${esc(areaDe(m))}"><div class="foto">${m.foto ? `<img src="${esc(m.foto)}" alt="Foto de ${esc(m.nome)}" loading="lazy" width="480" height="408">` : `<span aria-hidden="true">${esc(iniciais(m.nome))}</span>`}</div>
       <div class="info">${m.funcao ? `<span class="selo">${esc(m.funcao)}</span>` : ''}<h3>${esc(m.nome)}</h3><div class="esp">${esp}</div><div class="crm">CRM/${esc(m.uf)} ${esc(m.crm)}</div>${m.bio ? `<p class="bio">${esc(m.bio)}</p>` : ''}
       <a class="conferir" href="https://portal.cfm.org.br/busca-medicos/" target="_blank" rel="noopener">Conferir registro no CFM<span class="sr"> (abre o site do Conselho Federal de Medicina)</span></a></div></article>`;
   }).join(''));
+  const bn = $('#banner-equipe'), comFoto = D.medicos.filter(m => m.foto).slice(0, 4);
+  if (bn && comFoto.length >= 2) {
+    bn.hidden = false;
+    bn.innerHTML = `<div class="banner-fotos">${comFoto.map(m => `<img src="${esc(m.foto)}" alt="" loading="lazy">`).join('')}</div>
+      <div class="banner-txt"><span class="rotulo">${esc(T.bannerRotulo || '')}</span><p>${serifUltima(T.bannerTitulo || '')}</p></div>`;
+  }
+  const gal = (D.galeria || []).filter(g => g.foto);
+  if (gal.length >= 2 && $('#galeria')) {
+    $('#galeria').hidden = false;
+    put('#lista-galeria', gal.map((g, i) => `<figure class="${i === 0 ? 'alta' : i === 1 ? 'larga' : ''}"><img src="${esc(g.foto)}" alt="${esc(g.legenda || '')}" loading="lazy">${g.legenda ? `<figcaption>${esc(g.legenda)}</figcaption>` : ''}</figure>`).join(''));
+  }
   put('#lista-outros', (D.outrosProfissionais || []).filter(o => o.nome).map(o => `<span><b>${esc(o.nome)}</b> · ${esc(o.profissao)} · ${esc(o.conselho)} ${esc(o.registro)}</span>`).join(''));
   put('#lista-convenios', D.convenios.filter(Boolean).map(c => `<li>${esc(c)}</li>`).join(''));
   put('#lista-perguntas', D.perguntas.map(p => `<details><summary>${esc(p.pergunta)}</summary><p>${esc(p.resposta)}</p></details>`).join(''));
@@ -185,6 +227,7 @@
       const c = CAM[i], quem = D.medicos.filter(m => areaDe(m) === c.area);
       tabs.forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; });
       gp.setAttribute('aria-labelledby', `gt-${i}`);
+      gp.classList.toggle('area-est', ehEstetica(c.area)); gp.classList.toggle('area-cardio', !ehEstetica(c.area));
       gp.innerHTML = `<span class="rotulo">${esc(c.area)}</span><h3>${esc(c.opcao)}</h3><p>${esc(c.explica)}</p>
         ${quem.length ? `<div><span class="rotulo" style="display:block;margin-bottom:10px">Quem atende</span><div class="quem-atende">${quem.map(m => `<a href="#equipe" data-area="${esc(c.area)}"><i aria-hidden="true">${m.foto ? `<img src="${esc(m.foto)}" alt="" loading="lazy" width="32" height="32">` : esc(iniciais(m.nome))}</i><span>${esc(m.nome)}<small>CRM/${esc(m.uf)} ${esc(m.crm)}</small></span></a>`).join('')}</div></div>` : ''}
         <div class="acoes"><a class="btn btn-escuro" href="${esc(zapServico(c.agendar || c.opcao))}" target="_blank" rel="noopener">Agendar ${esc(c.agendar || c.opcao)} ${ic.seta}</a></div>`;
@@ -242,8 +285,55 @@
   $('#pref-cookies')?.addEventListener('click', () => { try { localStorage.removeItem('cookies'); } catch {} banner(); });
   window.prefCookies = banner;
 
+  /* Barra de baixo no celular (estilo app): atalhos com ícones e o agendar no meio */
+  const bm = $('#barra-movel');
+  if (bm) {
+    const i2 = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const itens = [
+      ['abertura', '#conteudo', 'Início', i2('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>')],
+      ['servicos', '#servicos', 'Serviços', i2('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M6 11h3l1.5-2.5 2 5 1.5-2.5h4"/>')],
+      ['agendar', agendar, 'Agendar', i2('<path d="M12 6v12M6 12h12"/>')],
+      ['equipe', '#equipe', 'Equipe', i2('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14.5a5 5 0 0 1 2.5 4.5"/>')],
+      ['contato', '#contato', 'Contato', i2('<path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/>')]
+    ];
+    bm.innerHTML = itens.map(([id, href, t, i]) => id === 'agendar'
+      ? `<a class="bm-agendar" href="${esc(href)}" target="_blank" rel="noopener" aria-label="Agendar consulta pelo WhatsApp"><span>${i}</span></a>`
+      : `<a href="${base}${href}" data-bm="${id}">${i}<span>${t}</span></a>`).join('');
+    const alvos = itens.map(([id]) => id === 'abertura' ? $('.abertura') : $('#' + id)).filter(Boolean);
+    // a seção ativa é a última cujo topo já passou de 40% da tela
+    const marcaBarra = () => {
+      const linha = innerHeight * .4, atual = alvos.filter(el => el.getBoundingClientRect().top <= linha).pop() || alvos[0];
+      const id = atual.classList.contains('abertura') ? 'abertura' : atual.id;
+      $$('[data-bm]', bm).forEach(a => a.classList.toggle('on', a.dataset.bm === id));
+    };
+    let pedido = 0;
+    addEventListener('scroll', () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; marcaBarra(); }); }, { passive: true });
+    if (alvos.length) marcaBarra();
+  }
+
+  /* Linha de batimento no começo de cada seção: se desenha quando aparece */
+  $$('main .secao > .envolve').forEach(env => env.insertAdjacentHTML('afterbegin', '<div class="ecg-sep" aria-hidden="true"><svg viewBox="0 0 220 40"><path d="M0 24h70l8-12 9 22 10-30 10 34 8-14h105"/></svg><i></i></div>'));
+  const desenha = $$('.ecg-sep, .cartao-est .ilustra');
+  if (calmo || !('IntersectionObserver' in window)) desenha.forEach(el => el.classList.add('visto'));
+  else { const od = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); od.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' }); desenha.forEach(el => od.observe(el)); }
+
+  /* Cursor da clínica no computador: ponto caramelo que cresce sobre o que é clicável */
+  if (!previa && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const cur = document.createElement('div'); cur.className = 'cursor'; cur.setAttribute('aria-hidden', 'true'); document.body.appendChild(cur);
+    document.documentElement.classList.add('com-cursor');
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      cur.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      const t = e.target.closest?.('input, textarea, select, iframe, video');
+      cur.classList.toggle('esconde', !!t);
+      cur.classList.toggle('grande', !t && !!e.target.closest?.('a, button, summary, label, [role=tab], .trilho'));
+      cur.classList.add('ativo');
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => cur.classList.remove('ativo'));
+    addEventListener('pointerdown', () => cur.classList.add('aperta')); addEventListener('pointerup', () => cur.classList.remove('aperta'));
+  }
+
   /* Barra de progresso e voltar ao topo */
-  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const barra = $('#progresso'), topoBt = $('#ao-topo');
   const aoRolar = () => { const max = document.documentElement.scrollHeight - innerHeight; barra?.style.setProperty('--p', max > 0 ? scrollY / max : 0); topoBt?.classList.toggle('mostra', scrollY > innerHeight * 1.2); };
   addEventListener('scroll', aoRolar, { passive: true }); aoRolar();

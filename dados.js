@@ -15,7 +15,8 @@ window.DADOS = {
     "whatsapp": "5511900000000",
     "email": "contato@clinicavita.com.br",
     "linkMapa": "https://maps.google.com/?q=Rua+Haddock+Lobo+1420+Sao+Paulo",
-    "fotoRecepcao": "img/recepcao.jpg"
+    "fotoRecepcao": "img/recepcao.jpg",
+    "videoRecepcao": ""
   },
   "textos": {
     "rotuloTopo": "Cirurgia cardiovascular · Estética · Jardins, São Paulo/SP",
@@ -37,7 +38,12 @@ window.DADOS = {
     "duvidasTitulo": "Perguntas frequentes",
     "contatoRotulo": "Contato",
     "contatoTitulo": "Fale com a recepção",
-    "contatoTexto": "Escolha o jeito mais fácil para você. A recepção confirma horário, valor ou cobertura do convênio."
+    "contatoTexto": "Escolha o jeito mais fácil para você. A recepção confirma horário, valor ou cobertura do convênio.",
+    "bannerRotulo": "Corpo clínico",
+    "bannerTitulo": "Uma equipe do diagnóstico ao retorno.",
+    "galeriaRotulo": "O espaço",
+    "galeriaTitulo": "Conheça a clínica",
+    "galeriaTexto": "Recepção, consultórios e áreas de espera nos Jardins, em São Paulo."
   },
   "diretorTecnico": {
     "nome": "Dr. Bruno Oliveira",
@@ -266,5 +272,23 @@ window.DADOS = {
   },
   "analytics": {
     "scriptUrl": ""
-  }
+  },
+  "galeria": [
+    {
+      "foto": "img/espaco-corredor.jpg",
+      "legenda": "Corredor dos consultórios"
+    },
+    {
+      "foto": "img/recepcao.jpg",
+      "legenda": "Recepção"
+    },
+    {
+      "foto": "img/espaco-consulta-bruno.jpg",
+      "legenda": "Consulta com o cirurgião"
+    },
+    {
+      "foto": "img/espaco-consulta-juliana.jpg",
+      "legenda": "Consulta com a cardiologista"
+    }
+  ]
 };

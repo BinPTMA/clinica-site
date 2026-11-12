@@ -6,3 +6,6 @@ medico-rafael.jpg  https://unsplash.com/photos/XqMo4OlBnh0
 medico-juliana.jpg (busca "female doctor portrait clinic", foto 1758691462651)
 medico-camila.jpg  (busca "female doctor portrait clinic", foto 1757125736482)
 recepcao.jpg       (busca "clinic reception interior", foto 1758448721162)
+espaco-corredor.jpg          (busca "clinic reception interior", foto 1787496994867)
+espaco-consulta-bruno.jpg    (busca "consultation room", foto 1758691461935)
+espaco-consulta-juliana.jpg  (busca "consultation room", foto 1758691462858)
