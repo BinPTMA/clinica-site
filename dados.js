@@ -1,4 +1,7 @@
 window.DADOS = {
+  "aparencia": {
+    "tema": "marfim"
+  },
   "clinica": {
     "nome": "Clínica Vita",
     "chamada": "Clínica geral e estética, com tempo para ouvir.",

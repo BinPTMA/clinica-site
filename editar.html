@@ -92,6 +92,14 @@
   .bt-claro svg { width: 15px; height: 15px; }
 
   /* Dias da semana */
+  .temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .tema-op { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 4px; padding: 14px; border-radius: 12px; border: 1.5px solid var(--linha); background: var(--branco); transition: border-color .2s; }
+  .tema-op:hover { border-color: var(--linha-forte); }
+  .tema-op[aria-pressed="true"] { border-color: var(--tinta); box-shadow: 0 0 0 3px rgba(var(--sombra-rgb), .08); }
+  .tema-op .amostra { display: flex; margin-bottom: 8px; }
+  .tema-op .amostra i { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--branco); margin-right: -8px; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+  .tema-op small { color: var(--suave); font-size: 12px; }
+  .tema-op:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
   .dias { display: flex; gap: 6px; flex-wrap: wrap; }
   .dias button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--linha-forte); background: var(--branco); font: 700 13px/1 var(--sans); color: var(--suave); cursor: pointer; }
   .dias button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
@@ -191,7 +199,8 @@
 
 <script>
 const W = structuredClone(window.DADOS);
-window.__PREVIA__ = W; // a prévia (index.html?previa) lê daqui, então mostra as mudanças antes de salvar
+window.__PREVIA__ = W;
+document.documentElement.dataset.tema = W.aparencia?.tema || 'marfim'; // a prévia (index.html?previa) lê daqui, então mostra as mudanças antes de salvar
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -225,6 +234,7 @@ const C = {
   pergunta: ['Pergunta', '', 'largo'], resposta: ['Resposta', '', 'longo'], opcao: ['Opção'], explica: ['Explicação', '', 'longo'], area: ['Área', 'Igual à especialidade dos médicos, ou "Clínica geral".'], agendar: ['Texto do agendamento', 'Vai na mensagem do WhatsApp.'],
   encarregadoNome: ['Encarregado de dados (DPO)', 'Pessoa responsável pelos dados pessoais (LGPD).'], encarregadoEmail: ['E-mail do encarregado'], prazoRetencaoMeses: ['Meses que as mensagens ficam guardadas'], atualizadoEm: ['Data das políticas', 'Ex.: 11/11/2026'],
   scriptUrl: ['Script de estatística', 'Deixe vazio se não usar. Ao preencher, o aviso de cookies passa a aparecer.', 'largo'],
+  tema: ['Cores do site', '', 'tema'],
   rotuloTopo: ['Linha acima da frase principal', 'Ex.: Clínica geral · Estética · Centro, São Paulo/SP', 'largo'], abaClinica: ['Nome da aba 1'], abaEstetica: ['Nome da aba 2']
 };
 const rotuloAuto = k => { const m = k.match(/^(comecar|servicos|equipe|convenios|duvidas|contato)(Rotulo|Titulo|Texto)$/); if (!m) return null;
@@ -237,7 +247,7 @@ const cfg = (k, p = '') => C[p.replace(/\.\d+\./, '.')] || C[k] || rotuloAuto(k)
 const PAGS = [
   { id: 'geral', t: 'Visão geral', d: 'O que falta antes de publicar e o que chegou pelo site.' },
   { grupo: 'Conteúdo' },
-  { id: 'clinica', t: 'Clínica', d: 'Nome, contato, endereço e dados legais que aparecem no rodapé.', blocos: [['Identidade', 'clinica', ['nome', 'chamada', 'descricao', 'fotoRecepcao']], ['Contato e endereço', 'clinica', ['telefone', 'whatsapp', 'email', 'endereco', 'bairroCidade', 'cep', 'linkMapa']], ['Dados legais', 'clinica', ['razaoSocial', 'cnpj'], 'Obrigatórios no rodapé (CFM e Código do Consumidor).'], ['Diretor técnico médico', 'diretorTecnico', null, 'Aparece no rodapé de todas as páginas (exigência do CFM).']] },
+  { id: 'clinica', t: 'Clínica', d: 'Nome, contato, endereço e dados legais que aparecem no rodapé.', blocos: [['Aparência', 'aparencia', null, 'Troque as cores do site inteiro. O visual anterior continua disponível.'], ['Identidade', 'clinica', ['nome', 'chamada', 'descricao', 'fotoRecepcao']], ['Contato e endereço', 'clinica', ['telefone', 'whatsapp', 'email', 'endereco', 'bairroCidade', 'cep', 'linkMapa']], ['Dados legais', 'clinica', ['razaoSocial', 'cnpj'], 'Obrigatórios no rodapé (CFM e Código do Consumidor).'], ['Diretor técnico médico', 'diretorTecnico', null, 'Aparece no rodapé de todas as páginas (exigência do CFM).']] },
   { id: 'textos', t: 'Topo e textos', d: 'Números do topo e os títulos e textos de cada seção.', blocos: [['Números do topo', 'numeros', 'lista'], ['Textos das seções', 'textos', null]] },
   { id: 'horarios', t: 'Horários', d: 'Quando a clínica atende e como o paciente agenda.', blocos: [['Horários de atendimento', 'horarios', 'lista'], ['Agendamento', 'agendamento', null]] },
   { id: 'medicos', t: 'Equipe', d: 'Médicos e outros profissionais. Especialidade só aparece com RQE.', blocos: [['Médicos', 'medicos', 'lista'], ['Outros profissionais', 'outrosProfissionais', 'lista', 'Nutricionista, enfermeiro, fisioterapeuta... sempre com o conselho.']] },
@@ -265,6 +275,8 @@ function campo(p, k, v) {
   if (tipo === 'foto') { const quadrado = k === 'foto';
     return `<div class="campo largo"><span>${esc(rot)}</span><div class="foto-campo"><div class="quadro" style="aspect-ratio:${quadrado ? '1/1' : '4/5'}">${v ? `<img src="${esc(v)}" alt="">` : 'sem foto'}</div>
       <div class="bts"><label class="bt-claro">${IC.foto}${v ? 'Trocar foto' : 'Enviar foto'}<input type="file" accept="image/*" data-foto="${p}" hidden></label>${v ? `<button type="button" class="bt-claro" data-tirafoto="${p}">${IC.lixo}Tirar</button>` : ''}<span class="medida">Corte ideal: ${esc(medida)}</span></div></div></div>`; }
+  if (tipo === 'tema') { const T = [['marfim', 'Marfim', 'Marfim, caramelo e sálvia', ['#f6f1e7', '#a77d5c', '#5e7a5c', '#3a2e26']], ['pedra', 'Pedra e grafite', 'O visual cinza original', ['#f1f2f2', '#b9bcbe', '#5c6064', '#121314']]];
+    return `<div class="campo largo"><span>${esc(rot)}</span><div class="temas">${T.map(([id, n, d, cs]) => `<button type="button" class="tema-op" data-tema-p="${p}" data-v="${id}" aria-pressed="${(v || 'marfim') === id}"><span class="amostra">${cs.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>`; }
   if (tipo === 'dias') { const sel = String(v).split(',').filter(Boolean).map(Number);
     return `<div class="campo largo"><span>${esc(rot)}</span><div class="dias" data-dias="${p}">${DIAS.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${sel.includes(i)}" aria-label="${DIAS_NOME[i]}">${d}</button>`).join('')}</div></div>`; }
   const largo = tipo === 'longo' || tipo === 'largo' ? ' largo' : '';
@@ -368,6 +380,7 @@ document.addEventListener('click', e => {
   if (d.mover) { e.preventDefault(); const [k, i, dir] = d.mover.split('.'), a = Number(i), z = a + Number(dir); [W[k][a], W[k][z]] = [W[k][z], W[k][a]]; marca(true); return; }
   if (d.dup) { e.preventDefault(); const [k, i] = d.dup.split('.'); W[k].splice(Number(i) + 1, 0, structuredClone(W[k][i])); marca(true); return; }
   if (d.d !== undefined && b.closest('[data-dias]')) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); const box = b.closest('[data-dias]'); poe(box.dataset.dias, $$('button', box).filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.d).join(',')); marca(); return; }
+  if (d.temaP) { poe(d.temaP, d.v); document.documentElement.dataset.tema = d.v; marca(true); return; }
   if (d.tirafoto) { poe(d.tirafoto, ''); marca(true); return; }
   if (d.apaga) { if (b.dataset.confirma !== '1') { b.dataset.confirma = '1'; b.lastChild.textContent = 'Confirmar'; return; } api('api/mensagens/' + d.apaga, { method: 'DELETE' }).then(() => { toast('Mensagem apagada.'); carregaMsgs(); }); }
 });

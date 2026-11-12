@@ -3,6 +3,9 @@
   // Dentro do painel (index.html?previa) mostra o que está sendo editado, antes de salvar
   const D = (() => { try { if (location.search.includes('previa') && parent !== window && parent.__PREVIA__) return parent.__PREVIA__; } catch {} return window.DADOS; })();
   const C = D.clinica, T = D.textos || {};
+  // Tema de cores escolhido no painel (marfim ou pedra). O tema "pedra" é o visual cinza original.
+  document.documentElement.dataset.tema = D.aparencia?.tema || 'marfim';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--fundo').trim());
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fone = t => String(t ?? '').replace(/\D/g, '');
