@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Direitos do paciente · {nome}</title>
+<meta name="description" content="Os direitos do paciente na clínica: informação, consentimento, sigilo, prontuário e reclamações.">
+<meta name="theme-color" content="#f1f2f2">
+<link rel="preload" href="fontes/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icone-192.png">
+<link rel="stylesheet" href="estilo.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121314'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="dados.js"></script>
+<script src="supabase.js"></script>
+<script src="ingles.js"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="progresso" aria-hidden="true"><i id="progresso"></i></div>
+<header id="topo"></header>
+
+<main id="conteudo">
+<div class="envolve"><article class="texto" data-idioma="pt">
+<span class="rotulo">Para o paciente</span>
+<h1>Direitos do paciente</h1>
+<p>Na <span data-k="clinica.nome"></span>, você tem os direitos abaixo, garantidos pelo Código de Ética Médica, pelo Código de Defesa do Consumidor e pela Lei Geral de Proteção de Dados (LGPD).</p>
+<h2>1. Informação clara</h2><p>Receber explicação, em linguagem simples, sobre o diagnóstico, as opções de tratamento, os riscos, os benefícios e os custos, e tirar todas as dúvidas antes de decidir.</p>
+<h2>2. Decidir e consentir</h2><p>Aceitar ou recusar um exame ou tratamento depois de ser informado. Procedimentos com risco têm termo de consentimento por escrito.</p>
+<h2>3. Segunda opinião</h2><p>Consultar outro médico, aqui ou fora da clínica, e pedir cópia dos seus exames para isso.</p>
+<h2>4. Prontuário</h2><p>Pedir cópia do seu prontuário a qualquer momento. Ele é seu e fica guardado com sigilo.</p>
+<h2>5. Sigilo</h2><p>Suas informações de saúde só são compartilhadas com a equipe que cuida de você, ou com sua autorização, ou quando a lei exigir.</p>
+<h2>6. Acompanhante</h2><p>Ter um acompanhante nas consultas e exames, se quiser.</p>
+<h2>7. Respeito</h2><p>Ser atendido com respeito, sem discriminação, e saber o nome e o registro de quem atende você.</p>
+<h2>8. Seus dados</h2><p>Saber como seus dados pessoais são usados e pedir correção ou exclusão. Veja a <a href="privacidade.html">Política de privacidade</a>.</p>
+<h2>9. Reclamações</h2><p>Fale com a clínica pelo e-mail <span data-k="clinica.email"></span>. Se não for resolvido, você pode procurar o Conselho Regional de Medicina, a ANS (para questões do convênio) ou o Procon.</p>
+</article>
+<article class="texto" data-idioma="en" lang="en" hidden>
+<span class="rotulo">For patients</span>
+<h1>Patient rights</h1>
+<p>At <span data-k="clinica.nome"></span>, you have the rights below, guaranteed by the Brazilian Code of Medical Ethics, the Consumer Protection Code and the General Data Protection Law (LGPD).</p>
+<h2>1. Clear information</h2><p>To receive, in plain language, an explanation of your diagnosis, treatment options, risks, benefits and costs, and to have all your questions answered before deciding.</p>
+<h2>2. Deciding and consenting</h2><p>To accept or refuse a test or treatment after being informed. Procedures that carry risk have a written consent form.</p>
+<h2>3. Second opinion</h2><p>To see another physician, here or elsewhere, and to request copies of your tests for that purpose.</p>
+<h2>4. Medical record</h2><p>To request a copy of your medical record at any time. It belongs to you and is kept confidential.</p>
+<h2>5. Confidentiality</h2><p>Your health information is shared only with the team caring for you, with your permission, or when required by law.</p>
+<h2>6. Companion</h2><p>To have a companion during appointments and tests, if you wish.</p>
+<h2>7. Respect</h2><p>To be treated with respect and without discrimination, and to know the name and registration of whoever is seeing you.</p>
+<h2>8. Your data</h2><p>To know how your personal data is used and to request correction or deletion. See the <a href="privacidade.html">Privacy policy</a>.</p>
+<h2>9. Complaints</h2><p>Contact the clinic by email at <span data-k="clinica.email"></span>. If the issue isn't resolved, you can contact the Regional Council of Medicine, the ANS (for insurance matters) or Procon.</p>
+</article></div>
+</main>
+
+<footer id="rodape"></footer>
+<nav class="barra-movel" id="barra-movel" aria-label="Atalhos"></nav>
+<button class="ao-topo" id="ao-topo" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<script src="site.js"></script>
+</body>
+</html>

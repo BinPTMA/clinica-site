@@ -65,7 +65,22 @@ window.DADOS = {
     "missaoRotulo": "O que nos guia",
     "missaoTitulo": "Missão, visão e valores",
     "missaoTexto": "Cuidar do coração e da pele com avaliação individual, explicando cada passo antes de qualquer decisão.",
-    "visaoTexto": "Ser a clínica que o paciente indica pela clareza no atendimento e pela conversa entre os médicos que cuidam dele."
+    "visaoTexto": "Ser a clínica que o paciente indica pela clareza no atendimento e pela conversa entre os médicos que cuidam dele.",
+    "examesRotulo": "Para o paciente",
+    "examesTitulo": "Preparo para exames",
+    "examesTexto": "O que fazer antes, quanto tempo dura e o que levar. Confirme o preparo com a recepção ao agendar.",
+    "guiaRotulo": "Para o paciente",
+    "guiaTitulo": "Guia da cirurgia do coração",
+    "guiaTexto": "Da primeira consulta ao retorno para casa, o que acontece em cada etapa. Cada caso é diferente; o seu cirurgião explica o que vale para você.",
+    "imprensaRotulo": "Imprensa",
+    "imprensaTitulo": "A clínica na mídia",
+    "imprensaTexto": "Entrevistas e matérias com a nossa equipe.",
+    "tourRotulo": "Tour",
+    "tourTitulo": "Conheça a clínica por dentro",
+    "tourTexto": "Passe as fotos para ver a recepção, os consultórios e as salas de exame.",
+    "agendarRotulo": "Agenda online",
+    "agendarTitulo": "Peça seu horário",
+    "agendarTexto": "Escolha a área, o médico e o horário. A recepção confirma pelo WhatsApp ou telefone. Não é preciso contar nada sobre sua saúde aqui."
   },
   "diretorTecnico": {
     "nome": "Dr. Bruno Oliveira",
@@ -113,7 +128,13 @@ window.DADOS = {
       "especialidade": "Cirurgia Cardiovascular",
       "rqe": "34521",
       "bio": "Cirurgião cardiovascular. Atua em revascularização do miocárdio e cirurgia de valvas, do preparo ao acompanhamento depois da alta.",
-      "foto": "img/equipe-dr-a.webp"
+      "foto": "img/equipe-dr-a.webp",
+      "formacao": "",
+      "atende": "Cirurgia cardiovascular",
+      "agendaDias": "1,3,5",
+      "agendaInicio": "08:00",
+      "agendaFim": "12:00",
+      "agendaDuracao": 30
     },
     {
       "nome": "Dra. Camila Ferreira",
@@ -123,7 +144,13 @@ window.DADOS = {
       "especialidade": "Dermatologia",
       "rqe": "45678",
       "bio": "Dermatologista. Atua em saúde da pele e procedimentos estéticos, sempre com consulta de avaliação antes.",
-      "foto": "img/equipe-dra-b.webp"
+      "foto": "img/equipe-dra-b.webp",
+      "formacao": "",
+      "atende": "Estética facial, Estética corporal",
+      "agendaDias": "1,2,3,4,5",
+      "agendaInicio": "09:00",
+      "agendaFim": "18:00",
+      "agendaDuracao": 30
     },
     {
       "nome": "Dr. Rafael Mendes",
@@ -133,7 +160,13 @@ window.DADOS = {
       "especialidade": "Cirurgia Cardiovascular",
       "rqe": "41876",
       "bio": "Cirurgião cardiovascular com atuação em cirurgia da aorta e de valvas cardíacas, incluindo técnicas minimamente invasivas quando indicadas.",
-      "foto": "img/equipe-dr-d.webp"
+      "foto": "img/equipe-dr-d.webp",
+      "formacao": "",
+      "atende": "Cirurgia cardiovascular",
+      "agendaDias": "2,4",
+      "agendaInicio": "13:00",
+      "agendaFim": "18:00",
+      "agendaDuracao": 30
     },
     {
       "nome": "Dra. Juliana Santos",
@@ -143,7 +176,13 @@ window.DADOS = {
       "especialidade": "Cardiologia",
       "rqe": "56789",
       "bio": "Cardiologista. Faz a avaliação clínica, o preparo antes da cirurgia e o acompanhamento de pressão, arritmias e insuficiência cardíaca.",
-      "foto": "img/equipe-dra-c.webp"
+      "foto": "img/equipe-dra-c.webp",
+      "formacao": "",
+      "atende": "Cardiologia, Saúde integrativa",
+      "agendaDias": "1,2,3,4,5",
+      "agendaInicio": "08:00",
+      "agendaFim": "17:00",
+      "agendaDuracao": 30
     }
   ],
   "outrosProfissionais": [
@@ -277,7 +316,8 @@ window.DADOS = {
       "texto": "As cirurgias são feitas em hospitais parceiros, com centro cirúrgico e UTI cardiológica. Consulta, preparo e retornos acontecem aqui na clínica.",
       "foto": "img/medicoconsulta.webp",
       "foto2": "img/medicoatendendo.webp",
-      "foto3": "img/cardio-macro-estetoscopio.webp"
+      "foto3": "img/cardio-macro-estetoscopio.webp",
+      "etapas": "Consulta | O cirurgião revisa seus exames e explica se a cirurgia é indicada.\nExames | Avaliação pré-operatória com cardiologista e exames.\nCirurgia | No hospital parceiro, com centro cirúrgico e UTI cardiológica.\nRecuperação | UTI, quarto e alta, no tempo que cada caso pede.\nRetornos | Consultas aqui na clínica e reabilitação cardíaca."
     },
     {
       "nome": "Cardiologia",
@@ -285,7 +325,8 @@ window.DADOS = {
       "texto": "Avaliação clínica do coração e dos fatores de risco, com os exames feitos aqui e laudo médico.",
       "foto": "img/cardio-ecocardiograma.webp",
       "foto2": "img/cardio-ecg.webp",
-      "foto3": "img/cardio-ergometrico.webp"
+      "foto3": "img/cardio-ergometrico.webp",
+      "etapas": "Consulta | Conversa sobre sintomas, histórico e fatores de risco.\nExames | Os exames indicados, feitos aqui sempre que possível.\nResultado | O médico explica o que os exames mostram.\nAcompanhamento | Retornos para ajustar o tratamento."
     },
     {
       "nome": "Estética facial",
@@ -293,7 +334,8 @@ window.DADOS = {
       "texto": "Todo procedimento começa por uma consulta. Nela a médica vê se há indicação, explica as opções, os riscos e os cuidados.",
       "foto": "img/facial-toxina.webp",
       "foto2": "img/facial-preenchimento.webp",
-      "foto3": "img/facial-bioestimulador.webp"
+      "foto3": "img/facial-bioestimulador.webp",
+      "etapas": "Avaliação | A médica vê se há indicação e explica as opções e os riscos.\nPlano | O que fazer, em quantas sessões e quais cuidados.\nProcedimento | Feito aqui, com orientação para os dias seguintes.\nRetorno | Revisão no prazo combinado."
     },
     {
       "nome": "Estética corporal",
@@ -301,7 +343,8 @@ window.DADOS = {
       "texto": "O plano é definido na consulta, de acordo com a indicação e com o que é possível para cada pessoa.",
       "foto": "img/corporal-principal.webp",
       "foto2": "img/corporal-tecnologia.webp",
-      "foto3": "img/facial-skinbooster.webp"
+      "foto3": "img/facial-skinbooster.webp",
+      "etapas": "Avaliação | Exame da área e conversa sobre o que é possível.\nPlano | Tecnologia, número de sessões e cuidados.\nSessões | Feitas aqui, com intervalo combinado.\nReavaliação | Revisão ao fim do plano."
     },
     {
       "nome": "Saúde integrativa",
@@ -309,7 +352,8 @@ window.DADOS = {
       "texto": "Cuidado que une coração, metabolismo e alimentação em um só plano, com metas e retornos combinados.",
       "foto": "img/integrativa-nutrologia.webp",
       "foto2": "img/integrativa-lifestyle.webp",
-      "foto3": ""
+      "foto3": "",
+      "etapas": "Consulta | Histórico, rotina, alimentação e exames.\nExames | Os que forem necessários para montar o plano.\nPlano | Metas realistas e orientação de alimentação e exercício.\nRetornos | Acompanhamento e ajustes ao longo do tempo."
     }
   ],
   "procedimentos": [
@@ -521,5 +565,74 @@ window.DADOS = {
     "Explicar riscos e alternativas com clareza",
     "Conversa entre as especialidades",
     "Respeito ao tempo e à privacidade de cada paciente"
-  ]
+  ],
+  "exames": [
+    {
+      "titulo": "Eletrocardiograma",
+      "duracao": "cerca de 10 minutos",
+      "preparo": "Não precisa de jejum.\nVenha com roupa fácil de abrir na altura do peito.\nEvite creme ou óleo no peito no dia.",
+      "levar": "Pedido médico, documento e carteirinha do convênio."
+    },
+    {
+      "titulo": "Ecocardiograma",
+      "duracao": "de 30 a 40 minutos",
+      "preparo": "Não precisa de jejum.\nTome seus remédios normalmente, a não ser que o médico diga o contrário.",
+      "levar": "Pedido médico, documento, carteirinha e ecocardiogramas anteriores, se tiver."
+    },
+    {
+      "titulo": "Teste ergométrico",
+      "duracao": "de 40 a 60 minutos",
+      "preparo": "Faça uma refeição leve até 2 horas antes. Não venha em jejum.\nVenha com roupa confortável e tênis.\nEvite café e cigarro nas 3 horas antes.\nNão pare nenhum remédio por conta própria. Pergunte ao seu médico se algum precisa ser suspenso.",
+      "levar": "Pedido médico, documento, carteirinha e lista dos remédios que você toma."
+    },
+    {
+      "titulo": "Holter 24 horas",
+      "duracao": "colocação em 15 minutos; o aparelho fica 24 horas",
+      "preparo": "Tome banho antes de vir: o aparelho não pode ser molhado.\nVenha com roupa larga.\nDurante o exame, anote no diário o que fez e se sentiu algo.",
+      "levar": "Pedido médico, documento e carteirinha. Volte no dia seguinte para retirar o aparelho."
+    },
+    {
+      "titulo": "MAPA (pressão 24 horas)",
+      "duracao": "colocação em 15 minutos; o aparelho fica 24 horas",
+      "preparo": "Tome banho antes de vir: o aparelho não pode ser molhado.\nVenha com blusa de manga larga.\nNa hora de cada medição, deixe o braço parado e esticado.",
+      "levar": "Pedido médico, documento, carteirinha e lista dos remédios. Volte no dia seguinte para retirar o aparelho."
+    }
+  ],
+  "guiaCirurgia": [
+    {
+      "titulo": "Consulta com o cirurgião",
+      "texto": "Ele revisa seus exames, explica se a cirurgia é indicada, como é feita, os riscos e as alternativas. É o momento de tirar todas as dúvidas."
+    },
+    {
+      "titulo": "Avaliação pré-operatória",
+      "texto": "Consulta com o cardiologista e exames para conhecer os riscos e planejar a cirurgia. A recepção ajuda a organizar a ordem dos exames."
+    },
+    {
+      "titulo": "Autorização e data",
+      "texto": "A recepção confere a cobertura do convênio e marca a cirurgia no hospital parceiro. Você recebe por escrito o que levar e quando chegar."
+    },
+    {
+      "titulo": "Véspera e internação",
+      "texto": "Siga o jejum e as orientações de remédios que o hospital passar. Leve documentos, carteirinha, exames e a lista dos remédios."
+    },
+    {
+      "titulo": "Cirurgia e UTI",
+      "texto": "Depois da cirurgia, o paciente vai para a UTI cardiológica e depois para o quarto. O tempo de cada etapa varia de pessoa para pessoa."
+    },
+    {
+      "titulo": "Alta e primeiras semanas",
+      "texto": "Você sai com orientações sobre a cicatriz, os remédios e as atividades. Dirigir e carregar peso só depois da liberação do médico."
+    },
+    {
+      "titulo": "Retornos e reabilitação",
+      "texto": "Consultas aqui na clínica para acompanhar a recuperação e reabilitação cardíaca com fisioterapeuta, para voltar às atividades aos poucos."
+    }
+  ],
+  "alertasCirurgia": [
+    "Febre",
+    "Dor no peito ou falta de ar",
+    "Vermelhidão, inchaço ou secreção na cicatriz",
+    "Desmaio ou batedeira forte"
+  ],
+  "imprensa": []
 };

@@ -48,6 +48,18 @@ const SUPA_EMAIL = 'fjnascimento2207@gmail.com';            // o e-mail do usuá
         const e = await r.json().catch(() => ({}));
         return resposta(400, { erro: /muitas/i.test(e.message || '') ? 'Muitas mensagens agora. Tente mais tarde ou chame no WhatsApp.' : 'Preencha os campos.' });
       }
+      const rpc = (f, args, h = base) => original(rest + 'rpc/' + f, { method: 'POST', headers: h, body: JSON.stringify(args) });
+      const q = new URLSearchParams(rota.split('?')[1] || ''), r0 = rota.split('?')[0];
+      if (r0 === 'agenda/ocupados') { const r = await rpc('clinica_ocupados', { p_medico: q.get('medico'), p_de: q.get('de'), p_ate: q.get('ate') }); return resposta(r.ok ? 200 : 400, r.ok ? await r.json() : []); }
+      if (r0 === 'agenda' && metodo === 'POST') {
+        if (corpo.site || Number(corpo.ms) < 2500) return resposta(200, { token: 'robo' });
+        const r = await rpc('clinica_agendar', { p_inicio: corpo.inicio, p_medico: corpo.medico, p_servico: corpo.servico || '', p_nome: corpo.nome, p_contato: corpo.contato, p_consentimento: corpo.consentimento === 'sim' });
+        if (r.ok) return resposta(200, { token: await r.json() });
+        const e = await r.json().catch(() => ({})), m = e.message || '';
+        return resposta(/ocupado/i.test(m) ? 409 : 400, { erro: /ocupado/i.test(m) ? 'ocupado' : /muitos/i.test(m) ? 'Muitos pedidos agora. Tente mais tarde ou chame no WhatsApp.' : 'Não foi possível enviar o pedido.' });
+      }
+      if (r0 === 'agenda/ver') { const r = await rpc('clinica_ver_agendamento', { p_token: q.get('t') }); const l = r.ok ? await r.json() : []; return l[0] ? resposta(200, l[0]) : resposta(404, { erro: 'Não encontrado.' }); }
+      if (r0 === 'agenda/acao' && metodo === 'POST') { const r = await rpc('clinica_paciente_acao', { p_token: corpo.t, p_acao: corpo.acao }); return r.ok ? resposta(200, { status: await r.json() }) : resposta(400, { erro: 'Não foi possível.' }); }
       if (rota === 'estado') return resposta(200, { temSenha: true });
       const senha = (op.headers || {})['x-senha'];
       if (!(await entra(senha))) return resposta(401, { erro: 'Senha incorreta.' });
@@ -56,6 +68,15 @@ const SUPA_EMAIL = 'fjnascimento2207@gmail.com';            // o e-mail do usuá
         const r = await original(rest + 'clinica_conteudo?id=eq.1', { method: 'PATCH', headers: { ...comLogin(), Prefer: 'return=representation' }, body: JSON.stringify({ dados: corpo, atualizado: new Date().toISOString() }) });
         const linhas = r.ok ? await r.json() : [];
         return linhas.length ? resposta(200, { ok: true }) : resposta(r.status === 401 ? 401 : 403, { erro: 'Sem permissão para salvar.' });
+      }
+      if (rota === 'agenda/lista') {
+        const desde = new Date(Date.now() - 864e5).toISOString();
+        const r = await original(rest + 'clinica_agendamentos?select=id,criado,inicio,medico,servico,nome,contato,status,token&inicio=gte.' + encodeURIComponent(desde) + '&order=inicio.asc', { headers: comLogin() });
+        return resposta(r.status, await r.json());
+      }
+      if (rota === 'agenda/status' && metodo === 'POST') {
+        const r = await original(rest + 'clinica_agendamentos?id=eq.' + encodeURIComponent(corpo.id), { method: 'PATCH', headers: { ...comLogin(), Prefer: 'return=minimal' }, body: JSON.stringify({ status: corpo.status }) });
+        return resposta(r.ok ? 200 : 400, { ok: r.ok });
       }
       if (rota === 'mensagens' && metodo === 'GET') {
         const r = await original(rest + 'clinica_mensagens?select=id,quando,nome,contato,mensagem,consentimento&order=quando.desc', { headers: comLogin() });

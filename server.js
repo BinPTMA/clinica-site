@@ -4,16 +4,18 @@
 // - recebe o formulário de contato e guarda em mensagens.json (vê e apaga no editar.html)
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const RAIZ = __dirname, PORTA = Number(process.env.PORT) || 8080, HOST = process.env.HOST || '127.0.0.1';
-const ARQ_SENHA = path.join(RAIZ, '.senha'), ARQ_MSG = path.join(RAIZ, 'mensagens.json'), ARQ_DADOS = path.join(RAIZ, 'dados.js');
+const ARQ_SENHA = path.join(RAIZ, '.senha'), ARQ_MSG = path.join(RAIZ, 'mensagens.json'), ARQ_AGENDA = path.join(RAIZ, 'agenda.json'), ARQ_DADOS = path.join(RAIZ, 'dados.js');
 // A senha é criada no primeiro acesso ao editar.html (fica no arquivo .senha; apague o arquivo para criar outra).
 let SENHA = fs.existsSync(ARQ_SENHA) ? fs.readFileSync(ARQ_SENHA, 'utf8').trim() : '';
-const BLOQUEADOS = new Set(['.senha', 'mensagens.json', 'server.js', 'LEIA-ME.txt', 'CONFORMIDADE.md']);
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+const BLOQUEADOS = new Set(['.senha', 'mensagens.json', 'agenda.json', 'server.js', 'LEIA-ME.txt', 'CONFORMIDADE.md']);
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 const SEG = {
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'SAMEORIGIN',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https:; frame-ancestors 'self'; form-action 'self'; base-uri 'self'"
 };
+const lerAgenda = () => { try { return JSON.parse(fs.readFileSync(ARQ_AGENDA, 'utf8')); } catch { return []; } };
+const gravaAgenda = l => fs.writeFileSync(ARQ_AGENDA, JSON.stringify(l, null, 1));
 const lerMsgs = () => { try { return JSON.parse(fs.readFileSync(ARQ_MSG, 'utf8')); } catch { return []; } };
 const json = (res, cod, obj) => { res.writeHead(cod, { ...SEG, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
 const corpo = (req, max) => new Promise((ok, falha) => { let t = ''; req.on('data', c => { t += c; if (t.length > max) { falha(new Error('grande')); req.destroy(); } }); req.on('end', () => { try { ok(JSON.parse(t || '{}')); } catch { falha(new Error('json')); } }); });
@@ -40,6 +42,33 @@ http.createServer(async (req, res) => {
       fs.writeFileSync(ARQ_MSG, JSON.stringify([m, ...lerMsgs().filter(x => Date.parse(x.quando) > prazo)].slice(0, 2000), null, 1));
       return json(res, 200, { ok: true });
     }
+    if (url.pathname === '/api/agenda/ocupados') {
+      const m = url.searchParams.get('medico') || '', de = Date.parse(url.searchParams.get('de') + 'T00:00:00-03:00'), ate = Date.parse(url.searchParams.get('ate') + 'T23:59:59-03:00');
+      return json(res, 200, lerAgenda().filter(a => a.medico === m && a.status !== 'cancelado' && Date.parse(a.inicio) >= de && Date.parse(a.inicio) <= ate).map(a => a.inicio));
+    }
+    if (url.pathname === '/api/agenda' && req.method === 'POST') {
+      if (limite('ag' + ip, 10)) return json(res, 429, { erro: 'Muitos pedidos agora. Tente mais tarde.' });
+      const d = await corpo(req, 4000);
+      if (d.site || Number(d.ms) < 2500) return json(res, 200, { token: 'robo' });
+      const ini = Date.parse(d.inicio), a = { id: crypto.randomUUID(), criado: new Date().toISOString(), inicio: new Date(ini).toISOString(), medico: limpa(d.medico, 80), servico: limpa(d.servico, 120), nome: limpa(d.nome, 80), contato: limpa(d.contato, 120), status: 'pendente', token: crypto.randomUUID() };
+      if (!(ini > Date.now() + 3600e3 && ini < Date.now() + 90 * 864e5)) return json(res, 400, { erro: 'Horário inválido.' });
+      if (a.nome.length < 2 || a.contato.length < 6 || a.medico.length < 2 || d.consentimento !== 'sim') return json(res, 400, { erro: 'Preencha os campos.' });
+      const l = lerAgenda().filter(x => Date.parse(x.inicio) > Date.now() - 365 * 864e5);
+      if (l.some(x => x.medico === a.medico && x.inicio === a.inicio && x.status !== 'cancelado')) return json(res, 409, { erro: 'ocupado' });
+      gravaAgenda([...l, a]);
+      return json(res, 200, { token: a.token });
+    }
+    if (url.pathname === '/api/agenda/ver') {
+      const a = lerAgenda().find(x => x.token === url.searchParams.get('t'));
+      return a ? json(res, 200, { inicio: a.inicio, medico: a.medico, servico: a.servico, status: a.status, nome: a.nome.split(' ')[0] }) : json(res, 404, { erro: 'Não encontrado.' });
+    }
+    if (url.pathname === '/api/agenda/acao' && req.method === 'POST') {
+      const d = await corpo(req, 1000), l = lerAgenda(), a = l.find(x => x.token === d.t && Date.parse(x.inicio) > Date.now());
+      const ok = a && (d.acao === 'presenca' ? a.status === 'confirmado' : d.acao === 'cancelar' && a.status !== 'cancelado');
+      if (!ok) return json(res, 400, { erro: 'Não foi possível.' });
+      a.status = d.acao === 'presenca' ? 'presenca' : 'cancelado'; gravaAgenda(l);
+      return json(res, 200, { status: a.status });
+    }
     if (url.pathname === '/api/estado') return json(res, 200, { temSenha: SENHA !== '' });
     if (url.pathname === '/api/criar-senha' && req.method === 'POST') {
       if (SENHA) return json(res, 403, { erro: 'A senha já existe. Para trocar, apague o arquivo .senha e reinicie.' });
@@ -62,6 +91,12 @@ http.createServer(async (req, res) => {
         return json(res, 200, { caminho: arq });
       }
       if (url.pathname === '/api/entrar') return json(res, 200, { ok: true });
+      if (url.pathname === '/api/agenda/lista') return json(res, 200, lerAgenda().filter(a => Date.parse(a.inicio) > Date.now() - 864e5).sort((a, b) => a.inicio.localeCompare(b.inicio)));
+      if (url.pathname === '/api/agenda/status' && req.method === 'POST') {
+        const d = await corpo(req, 1000), l = lerAgenda(), a = l.find(x => x.id === d.id);
+        if (!a || !['pendente', 'confirmado', 'presenca', 'cancelado'].includes(d.status)) return json(res, 400, { erro: 'Pedido inválido.' });
+        a.status = d.status; gravaAgenda(l); return json(res, 200, { ok: true });
+      }
       if (url.pathname === '/api/mensagens' && req.method === 'GET') return json(res, 200, lerMsgs());
       if (url.pathname.startsWith('/api/mensagens/') && req.method === 'DELETE') { const id = url.pathname.split('/').pop(); fs.writeFileSync(ARQ_MSG, JSON.stringify(lerMsgs().filter(x => x.id !== id), null, 1)); return json(res, 200, { ok: true }); }
       if (url.pathname === '/api/dados' && req.method === 'PUT') {

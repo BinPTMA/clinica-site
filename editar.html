@@ -244,11 +244,15 @@ const C = {
   'procedimentos.area': ['Área', 'Escreva o nome da área igual ao da lista de áreas.'], 'perguntas.area': ['Área (opcional)', 'Se preencher com o nome de uma área, a pergunta também aparece na página dela.'],
   'depoimentos.texto': ['Depoimento', 'Só depoimento real, com autorização, falando do atendimento. Nada de resultado (CFM).', 'longo'], 'depoimentos.nome': ['Quem disse', 'Ex.: M. S., paciente'], 'depoimentos.foto': ['Foto (opcional)', '', 'foto', 'quadrada · 600 × 600 px'],
   fotoSobre: ['Foto do "Sobre"', '', 'foto', '4:5 em pé · 1200 × 1500 px'], fotoPassos: ['Foto do "Como funciona"', '', 'foto', '4:3 · 1600 × 1200 px'], fotoCta: ['Foto da chamada final (computador)', '', 'foto', 'larga · 2400 × 1000 px'], fotoCtaCelular: ['Foto da chamada final (celular)', '', 'foto', 'em pé · 1300 × 1600 px'],
-  ano: ['Ano', 'Ex.: 2016 ou Hoje'], missaoTexto: ['Missão', '', 'longo'], visaoTexto: ['Visão', '', 'longo'],
+  ano: ['Ano', 'Ex.: 2016 ou Hoje'], formacao: ['Formação (opcional)', 'Ex.: faculdade, residência. Aparece na página do médico.', 'longo'],
+  atende: ['Áreas que atende', 'Nomes das áreas separados por vírgula, iguais aos da lista de áreas. Usado na agenda online.', 'largo'],
+  agendaDias: ['Dias da agenda online', '', 'dias'], agendaInicio: ['Agenda: começa às', '', 'hora'], agendaFim: ['Agenda: termina às', '', 'hora'], agendaDuracao: ['Duração de cada consulta (minutos)'],
+  etapas: ['O que esperar (etapas)', 'Uma etapa por linha, no formato: Título | texto', 'longo'], duracao: ['Duração'], preparo: ['Preparo', 'Uma orientação por linha.', 'longo'], levar: ['O que levar', '', 'longo'],
+  veiculo: ['Veículo', 'Ex.: nome do jornal ou programa'], data: ['Data', 'Ex.: março de 2026'], link: ['Link da matéria', '', 'largo'], missaoTexto: ['Missão', '', 'longo'], visaoTexto: ['Visão', '', 'longo'],
   rotuloTopo: ['Linha acima da frase principal', 'Ex.: Cirurgia cardiovascular · Estética · Jardins, São Paulo/SP', 'largo'], abaClinica: ['Nome da aba 1'], abaEstetica: ['Nome da aba 2']
 };
-const rotuloAuto = k => { const m = k.match(/^(comecar|areas|equipe|convenios|duvidas|contato|sobre|estrutura|passos|depoimentos|cta|historia|missao)(Rotulo|Titulo|Texto)$/); if (!m) return null;
-  const s = { comecar: 'Por onde começar', areas: 'Serviços (página inicial)', equipe: 'Equipe', convenios: 'Convênios', duvidas: 'Dúvidas', contato: 'Contato', sobre: 'Sobre', estrutura: 'Estrutura', passos: 'Como funciona', depoimentos: 'Depoimentos', cta: 'Chamada final', historia: 'Nossa história', missao: 'Missão e valores' }[m[1]];
+const rotuloAuto = k => { const m = k.match(/^(comecar|areas|equipe|convenios|duvidas|contato|sobre|estrutura|passos|depoimentos|cta|historia|missao|exames|guia|imprensa|tour|agendar)(Rotulo|Titulo|Texto)$/); if (!m) return null;
+  const s = { comecar: 'Por onde começar', areas: 'Serviços (página inicial)', equipe: 'Equipe', convenios: 'Convênios', duvidas: 'Dúvidas', contato: 'Contato', sobre: 'Sobre', estrutura: 'Estrutura', passos: 'Como funciona', depoimentos: 'Depoimentos', cta: 'Chamada final', historia: 'Nossa história', missao: 'Missão e valores', exames: 'Preparo para exames', guia: 'Guia da cirurgia', imprensa: 'Imprensa', tour: 'Tour', agendar: 'Agenda online' }[m[1]];
   return [`${s}: ${{ Rotulo: 'rótulo', Titulo: 'título', Texto: 'texto' }[m[2]]}`, m[2] === 'Titulo' ? 'A última palavra sai em itálico.' : '', m[2] === 'Texto' ? 'longo' : ''];
 };
 const cfg = (k, p = '') => C[p.replace(/\.\d+\./, '.')] || C[k] || rotuloAuto(k) || [k];
@@ -264,15 +268,17 @@ const PAGS = [
   { id: 'servicos', t: 'Áreas de serviço', d: 'Cada área tem a sua página no site. Áreas de estética mostram o aviso fixo de que os resultados variam (CFM).', blocos: [['Áreas', 'areas', 'lista', 'A ordem aqui é a ordem dos cartões na página inicial.'], ['Procedimentos', 'procedimentos', 'lista', 'Cada procedimento aparece na página da área escrita no campo Área.']] },
   { id: 'apresenta', t: 'A clínica', d: 'Página "A clínica" e partes da página inicial: sobre, estrutura, como funciona, depoimentos e chamada final.', blocos: [['Fotos', 'clinica', ['fotoSobre', 'fotoPassos', 'fotoCta', 'fotoCtaCelular']], ['Nossa história', 'historia', 'lista', 'Os anos e fatos de exemplo precisam ser trocados pela história real da clínica.'], ['Missão e visão', 'textos', ['missaoTexto', 'visaoTexto']], ['Valores', 'valores', 'tags'], ['Estrutura', 'estrutura', 'lista'], ['Como funciona', 'passos', 'lista'], ['Depoimentos', 'depoimentos', 'lista', 'Só depoimentos reais, com autorização do paciente, sobre o atendimento. Sem antes e depois e sem prometer resultado (CFM). Se a lista ficar vazia, a seção some.']] },
   { id: 'galeria', t: 'Galeria', d: 'Fotos do espaço na grade de revista. A 1ª fica alta, a 2ª larga.', blocos: [['Fotos do espaço', 'galeria', 'lista']] },
+  { id: 'paciente', t: 'Para o paciente', d: 'Preparo para exames, guia da cirurgia e imprensa.', blocos: [['Preparo para exames', 'exames', 'lista'], ['Guia da cirurgia', 'guiaCirurgia', 'lista'], ['Sinais de alerta depois da cirurgia', 'alertasCirurgia', 'tags'], ['Imprensa', 'imprensa', 'lista', 'Só matérias reais. Enquanto a lista estiver vazia, a página de imprensa não aparece no site.']] },
   { id: 'guia', t: 'Por onde começar', d: 'As opções do bloco "O que você procura?".', blocos: [['Opções', 'caminhos', 'lista']] },
   { id: 'convenios', t: 'Convênios e dúvidas', d: 'Planos aceitos e perguntas frequentes.', blocos: [['Convênios', 'convenios', 'tags'], ['Perguntas frequentes', 'perguntas', 'lista']] },
   { grupo: 'Sistema' },
   { id: 'privacidade', t: 'Privacidade', d: 'Dados usados nas páginas de privacidade e cookies (LGPD).', blocos: [['LGPD', 'privacidade', null], ['Estatística de visitas', 'analytics', null]] },
+  { id: 'agenda', t: 'Agenda', d: 'Pedidos de horário feitos pelo site. Confirme, cancele e mande o link de confirmação pelo WhatsApp.' },
   { id: 'msgs', t: 'Mensagens', d: 'O que chegou pelo formulário. Apagadas sozinhas depois de 12 meses (LGPD).' }
 ];
-const ICONE_PAG = { geral: 'geral', clinica: 'clinica', textos: 'textos', horarios: 'horarios', medicos: 'medicos', servicos: 'servicos', apresenta: 'estetica', galeria: 'foto', guia: 'guia', convenios: 'convenios', privacidade: 'privacidade', msgs: 'msgs' };
-const tituloItem = (k, it) => ({ medicos: [it.nome, it.especialidade && it.rqe ? `${it.especialidade} · RQE ${it.rqe}` : `CRM/${it.uf || '?'} ${it.crm || '?'}`], outrosProfissionais: [it.nome, `${it.profissao || ''} ${it.conselho || ''}`], numeros: [it.valor, it.rotulo], horarios: [it.dias, `${it.abre} às ${it.fecha}`], areas: [it.nome, it.resumo], historia: [`${it.ano} · ${it.titulo}`, it.texto], procedimentos: [it.titulo, it.area], estrutura: [it.legenda, ''], passos: [it.titulo, it.texto], depoimentos: [it.nome, it.texto], caminhos: [it.opcao, it.area], perguntas: [it.pergunta, it.resposta] }[k] || [Object.values(it)[0], '']);
-const ADD = { medicos: 'Adicionar médico', outrosProfissionais: 'Adicionar profissional', numeros: 'Adicionar número', horarios: 'Adicionar horário', areas: 'Adicionar área', historia: 'Adicionar fato', procedimentos: 'Adicionar procedimento', estrutura: 'Adicionar foto', passos: 'Adicionar passo', depoimentos: 'Adicionar depoimento', caminhos: 'Adicionar opção', perguntas: 'Adicionar pergunta', galeria: 'Adicionar foto' };
+const ICONE_PAG = { geral: 'geral', clinica: 'clinica', textos: 'textos', horarios: 'horarios', medicos: 'medicos', servicos: 'servicos', apresenta: 'estetica', galeria: 'foto', paciente: 'textos', agenda: 'horarios', guia: 'guia', convenios: 'convenios', privacidade: 'privacidade', msgs: 'msgs' };
+const tituloItem = (k, it) => ({ medicos: [it.nome, it.especialidade && it.rqe ? `${it.especialidade} · RQE ${it.rqe}` : `CRM/${it.uf || '?'} ${it.crm || '?'}`], outrosProfissionais: [it.nome, `${it.profissao || ''} ${it.conselho || ''}`], numeros: [it.valor, it.rotulo], horarios: [it.dias, `${it.abre} às ${it.fecha}`], areas: [it.nome, it.resumo], exames: [it.titulo, it.duracao], guiaCirurgia: [it.titulo, it.texto], imprensa: [it.titulo, `${it.veiculo || ''} ${it.data || ''}`], historia: [`${it.ano} · ${it.titulo}`, it.texto], procedimentos: [it.titulo, it.area], estrutura: [it.legenda, ''], passos: [it.titulo, it.texto], depoimentos: [it.nome, it.texto], caminhos: [it.opcao, it.area], perguntas: [it.pergunta, it.resposta] }[k] || [Object.values(it)[0], '']);
+const ADD = { medicos: 'Adicionar médico', outrosProfissionais: 'Adicionar profissional', numeros: 'Adicionar número', horarios: 'Adicionar horário', areas: 'Adicionar área', exames: 'Adicionar exame', guiaCirurgia: 'Adicionar etapa', imprensa: 'Adicionar matéria', historia: 'Adicionar fato', procedimentos: 'Adicionar procedimento', estrutura: 'Adicionar foto', passos: 'Adicionar passo', depoimentos: 'Adicionar depoimento', caminhos: 'Adicionar opção', perguntas: 'Adicionar pergunta', galeria: 'Adicionar foto' };
 
 const pega = p => p.split('.').reduce((o, k) => o?.[k], W);
 const poe = (p, v) => { const ks = p.split('.'), u = ks.pop(); ks.reduce((o, k) => o[k], W)[u] = v; };
@@ -337,7 +343,7 @@ function conferencia() {
 let pag = (location.hash.slice(1) && PAGS.some(p => p.id === location.hash.slice(1))) ? location.hash.slice(1) : 'geral', mensagens = [];
 function menu() {
   const falta = conferencia().filter(c => !c[0]).length;
-  const qtd = { geral: falta ? [falta, 'alerta'] : null, medicos: [W.medicos.length], servicos: [(W.areas || []).length], guia: [(W.caminhos || []).length], convenios: [W.convenios.length], msgs: mensagens.length ? [mensagens.length, 'alerta'] : null };
+  const qtd = { geral: falta ? [falta, 'alerta'] : null, medicos: [W.medicos.length], servicos: [(W.areas || []).length], guia: [(W.caminhos || []).length], convenios: [W.convenios.length], msgs: mensagens.length ? [mensagens.length, 'alerta'] : null, agenda: agenda.filter(a => a.status === 'pendente').length ? [agenda.filter(a => a.status === 'pendente').length, 'alerta'] : null };
   $('#lado').innerHTML = PAGS.map(p => p.grupo ? `<h6>${p.grupo}</h6>` : `<button type="button" data-pag="${p.id}" ${p.id === pag ? 'aria-current="page"' : ''}>${IC[ICONE_PAG[p.id]]}${esc(p.t)}${qtd[p.id] ? `<span class="qtd ${qtd[p.id][1] || ''}">${qtd[p.id][0]}</span>` : ''}</button>`).join('');
   $('#nome-top').textContent = W.clinica.nome; $('#letra').textContent = (W.clinica.nome.replace(/^Cl[ií]nica\s+/i, '')[0] || 'C');
 }
@@ -350,7 +356,8 @@ function desenha() {
       <section class="grupo"><h2>Antes de publicar</h2><p class="ajuda-g">${cf.filter(c => !c[0]).length ? 'Itens que ainda faltam para o site ficar dentro das regras do CFM e da LGPD.' : 'Tudo certo. Ainda assim, peça a revisão de um advogado antes de publicar.'}</p>
       <ul class="checklist">${cf.map(([ok, t, ir]) => `<li class="${ok ? 'feito' : 'pend'}"><span class="st">${ok ? IC.ok : IC.alerta}</span><span>${esc(t)}</span>${ok ? '' : `<button type="button" data-pag="${ir}">Resolver</button>`}</li>`).join('')}</ul></section>
       <section class="grupo"><h2>Últimas mensagens</h2><div style="height:12px"></div>${mensagens.length ? `<div class="itens">${mensagens.slice(0, 3).map(cartaoMsg).join('')}</div><button type="button" class="bt-claro" data-pag="msgs" style="margin-top:12px">Ver todas</button>` : '<div class="vazio-e">Nenhuma mensagem ainda.</div>'}</section>`;
-  } else if (pag === 'msgs') html += mensagens.length ? `<div class="itens">${mensagens.map(cartaoMsg).join('')}</div>` : '<div class="vazio-e">Nenhuma mensagem ainda. Elas aparecem aqui quando alguém usa o formulário de contato do site.</div>';
+  } else if (pag === 'agenda') html += telaAgenda();
+  else if (pag === 'msgs') html += mensagens.length ? `<div class="itens">${mensagens.map(cartaoMsg).join('')}</div>` : '<div class="vazio-e">Nenhuma mensagem ainda. Elas aparecem aqui quando alguém usa o formulário de contato do site.</div>';
   else html += p.blocos.map(bloco).join('');
   $('#meio').innerHTML = html;
   abertos.forEach(k => { const d = $(`.item-c[data-item="${k}"]`); if (d) d.open = true; });
@@ -360,6 +367,22 @@ function desenha() {
 const zapDe = c => { const n = String(c).replace(/\D/g, ''); return n.length >= 10 && !c.includes('@') ? `https://wa.me/${n.length <= 11 ? '55' + n : n}` : ''; };
 const cartaoMsg = m => `<article class="msg-c"><div class="linha"><b>${esc(m.nome)}</b><span>${new Date(m.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span></div><span style="font-size:14px;color:var(--tinta-2)">${esc(m.contato)}</span><p>${esc(m.mensagem)}</p>
   <div class="acoes-m">${zapDe(m.contato) ? `<a class="bt-claro" href="${zapDe(m.contato)}" target="_blank" rel="noopener">${IC.msgs}Responder no WhatsApp</a>` : m.contato.includes('@') ? `<a class="bt-claro" href="mailto:${esc(m.contato)}">${IC.msgs}Responder por e-mail</a>` : ''}<button type="button" class="bt-claro" data-apaga="${esc(m.id)}">${IC.lixo}Apagar</button></div></article>`;
+/* Agenda online: pedidos vindos do site */
+const ST = { pendente: ['Pendente', '#a0620f'], confirmado: ['Confirmado', '#2f6a8a'], presenca: ['Presença confirmada', '#2f7a4f'], cancelado: ['Cancelado', '#8a8a8a'] };
+const quandoAg = i => new Date(i).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const linkConf = a => new URL('confirmar.html?t=' + a.token, location.href).href;
+function telaAgenda() {
+  if (!agenda.length) return '<div class="vazio-e">Nenhum pedido ainda. Eles aparecem aqui quando um paciente pede horário pela agenda online do site.</div>';
+  return `<div class="itens">${agenda.map(a => { const [rot, cor] = ST[a.status] || [a.status, '#666'], z = zapDe(a.contato);
+    const msg = `Olá, ${a.nome.split(' ')[0]}! Seu horário na ${W.clinica.nome} está confirmado: ${quandoAg(a.inicio)}, com ${a.medico}. Confirme sua presença por este link: ${linkConf(a)}`;
+    return `<article class="msg-c"><div class="linha"><b>${esc(quandoAg(a.inicio))} · ${esc(a.medico)}</b><span style="color:${cor};font-weight:700">${rot}</span></div>
+      <span style="font-size:14px;color:var(--tinta-2)">${esc(a.nome)} · ${esc(a.contato)}${a.servico ? ` · ${esc(a.servico)}` : ''}</span>
+      <div class="acoes-m">${a.status === 'pendente' ? `<button type="button" class="bt-claro" data-ag="${esc(a.id)}" data-st="confirmado">${IC.ok}Confirmar</button>` : ''}
+        ${z && a.status !== 'cancelado' ? `<a class="bt-claro" href="${z}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${IC.msgs}Mandar confirmação no WhatsApp</a>` : ''}
+        ${a.status !== 'cancelado' ? `<button type="button" class="bt-claro" data-ag="${esc(a.id)}" data-st="cancelado">${IC.lixo}Cancelar</button>` : `<button type="button" class="bt-claro" data-ag="${esc(a.id)}" data-st="pendente">Reabrir</button>`}</div></article>`; }).join('')}</div>`;
+}
+let agenda = [];
+async function carregaAgenda() { const r = await api('api/agenda/lista').catch(() => null); if (!r?.ok) return; agenda = await r.json(); desenha(); }
 function irPara(id) { pag = id; history.replaceState(null, '', '#' + id); $('#meio').scrollTop = 0; desenha(); }
 
 /* Prévia ao vivo */
@@ -394,6 +417,7 @@ document.addEventListener('click', e => {
   if (d.d !== undefined && b.closest('[data-dias]')) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); const box = b.closest('[data-dias]'); poe(box.dataset.dias, $$('button', box).filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.d).join(',')); marca(); return; }
   if (d.temaP) { poe(d.temaP, d.v); document.documentElement.dataset.tema = d.v; marca(true); return; }
   if (d.tirafoto) { poe(d.tirafoto, ''); marca(true); return; }
+  if (d.ag) { api('api/agenda/status', { method: 'POST', body: JSON.stringify({ id: d.ag, status: d.st }) }).then(r => { toast(r.ok ? 'Agenda atualizada.' : 'Não foi possível atualizar.', !r.ok); carregaAgenda(); }); return; }
   if (d.apaga) { if (b.dataset.confirma !== '1') { b.dataset.confirma = '1'; b.lastChild.textContent = 'Confirmar'; return; } api('api/mensagens/' + d.apaga, { method: 'DELETE' }).then(() => { toast('Mensagem apagada.'); carregaMsgs(); }); }
 });
 document.addEventListener('change', async e => {
@@ -435,7 +459,7 @@ async function entra() {
   if (!senha) { const e = await fetch('api/estado').then(r => r.json()).catch(() => null);
     if (e && !e.temSenha) { criando = true; $('#t-entrar').textContent = 'Crie a senha'; $('#dica-entrar').textContent = 'Primeiro acesso: escolha uma senha com pelo menos 6 caracteres.'; $('#campo-senha2').hidden = false; $('#bt-entrar').textContent = 'Criar senha e entrar'; $('#esqueci').hidden = true; $('#senha').autocomplete = 'new-password'; $('#entrar-tela').hidden = false; return; } }
   const r = senha ? await api('api/entrar', { method: 'POST' }).catch(() => null) : { ok: false, status: 401 };
-  if (r?.ok) { sessionStorage.setItem('senha-ed', senha); $('#entrar-tela').hidden = true; $('#app').hidden = false; desenha(); carregaMsgs(); ajustaFrame(); if (matchMedia('(max-width: 1100px)').matches) $('#bt-previa').setAttribute('aria-pressed', 'false'); return; }
+  if (r?.ok) { sessionStorage.setItem('senha-ed', senha); $('#entrar-tela').hidden = true; $('#app').hidden = false; desenha(); carregaMsgs(); carregaAgenda(); ajustaFrame(); if (matchMedia('(max-width: 1100px)').matches) $('#bt-previa').setAttribute('aria-pressed', 'false'); return; }
   $('#entrar-tela').hidden = false; $('#senha').focus();
   $('#erro-entrar').textContent = r ? (senha ? 'Senha incorreta.' : '') : 'Abra pelo servidor: rode node server.js e entre em http://localhost:8080/editar.html';
 }

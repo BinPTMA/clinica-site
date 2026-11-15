@@ -31,7 +31,8 @@
   const zapCom = msg => `https://wa.me/${fone(C.whatsapp)}?text=${encodeURIComponent(msg)}`;
   const zap = zapCom(D.agendamento.mensagemWhatsApp || 'Olá, gostaria de agendar uma consulta.');
   const zapServico = t => D.agendamento.linkSistema || zapCom(EN ? `Hello, I'd like to book: ${t}.` : `Olá, gostaria de agendar: ${t}.`);
-  const agendar = D.agendamento.linkSistema || zap;
+  const agendar = D.agendamento.linkSistema || 'agendar.html';
+  const fora = h => /^https?:/.test(h) ? ' target="_blank" rel="noopener"' : '';
   const zapLegivel = n => { const d = fone(n).replace(/^55/, ''); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d; };
   const serifUltima = t => { t = String(t || '').trim(); const i = t.lastIndexOf(' '); return i < 0 ? `<span class="serif">${esc(t)}</span>` : `${esc(t.slice(0, i + 1))}<span class="serif">${esc(t.slice(i + 1))}</span>`; };
   const iniciais = n => String(n).replace(/^(Dra?\.?)\s+/i, '').split(/\s+/).filter(Boolean).map(p => p[0]).slice(0, 2).join('');
@@ -55,13 +56,15 @@
   // o endereço da página usa o nome em português, para o link ser o mesmo nos dois idiomas
   AREAS.forEach(a => { a.id = slug(((BRUTO.areas || []).find((x, i) => D.areas[i] === a) || a).nome); });
   const linkArea = a => `area.html?a=${a.id}`;
+  const linkMedico = m => `medico.html?m=${slug((BRUTO.medicos || [])[D.medicos.indexOf(m)]?.nome || m.nome)}`;
   const procDe = a => PROC.filter(p => slug(p.area) === slug(a.nome));
+  const etapasDe = a => String(a.etapas || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(([t]) => t).map(([t, x = '']) => [t, x]);
 
   /* Textos editáveis */
   $$('[data-k]').forEach(el => { el.textContent = el.dataset.k.split('.').reduce((o, k) => o?.[k], D) ?? ''; });
   $$('[data-t]').forEach(el => { const v = T[el.dataset.t] ?? ''; if ('serif' in el.dataset) el.innerHTML = serifUltima(v); else el.textContent = v; });
   const ch = $('#chamada'); if (ch) ch.innerHTML = serifUltima(C.chamada);
-  $$('[data-agendar]').forEach(a => a.href = agendar);
+  $$('[data-agendar]').forEach(a => { a.href = agendar; if (!fora(agendar)) a.removeAttribute('target'); });
   $$('[data-zap]').forEach(a => a.href = zap);
 
   /* Foto da recepção */
@@ -85,7 +88,7 @@
       <a class="marca" href="index.html" aria-label="${esc(C.nome)}, ${EN ? 'home page' : 'página inicial'}"><i aria-hidden="true">${letra}</i>${esc(C.nome)}</a>
       <nav class="menu" id="menu" aria-label="Principal">${links.map(([h, t]) => `<a href="${h}"${h === nomeArquivo || (nomeArquivo === 'area.html' && t === 'Serviços') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
       <button type="button" class="idioma" aria-label="${EN ? 'Ver o site em português' : 'View the site in English'}" lang="${EN ? 'pt-BR' : 'en'}"><span${EN ? '' : ' class="on"'}>PT</span><span${EN ? ' class="on"' : ''}>EN</span></button>
-      <a class="btn btn-escuro" href="${esc(agendar)}" target="_blank" rel="noopener">Agendar consulta</a>
+      <a class="btn btn-escuro" href="${esc(agendar)}"${fora(agendar)}>Agendar consulta</a>
       <button class="abre-menu" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span><span></span></button></div>`;
     const bt = $('.abre-menu', topo);
     bt.onclick = () => { const a = topo.classList.toggle('aberto'); bt.setAttribute('aria-expanded', a); bt.setAttribute('aria-label', L(a ? 'Fechar menu' : 'Abrir menu')); };
@@ -103,6 +106,7 @@
       <div><a class="marca" href="index.html"><i aria-hidden="true">${letra}</i>${esc(C.nome)}</a><p>${esc(C.descricao)}</p></div>
       <div><h4>Serviços</h4><ul>${AREAS.map(a => `<li><a href="${linkArea(a)}">${esc(a.nome)}</a></li>`).join('')}</ul></div>
       <div><h4>Clínica</h4><ul><li><a href="clinica.html">A clínica</a></li><li><a href="equipe.html">Equipe</a></li><li><a href="duvidas.html">Convênios</a></li><li><a href="duvidas.html#perguntas">Perguntas</a></li></ul></div>
+      <div><h4>Para o paciente</h4><ul><li><a href="agendar.html">Agendar online</a></li><li><a href="preparo.html">Preparo para exames</a></li><li><a href="guia-cirurgia.html">Guia da cirurgia</a></li><li><a href="direitos.html">Direitos do paciente</a></li><li><a href="tour.html">Tour pela clínica</a></li>${(D.imprensa || []).some(i => i.titulo) ? '<li><a href="imprensa.html">Imprensa</a></li>' : ''}</ul></div>
       <div><h4>Contato</h4><ul><li><a href="tel:${fone(C.telefone)}">${esc(C.telefone)}</a></li><li><a href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp ${esc(zapLegivel(C.whatsapp))}</a></li><li><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></li><li>${esc(C.endereco)}<br>${esc(C.bairroCidade)}</li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="privacidade.html">Política de privacidade</a></li><li><a href="cookies.html">Política de cookies</a></li><li><a href="termos.html">Termos de uso</a></li><li><a href="acessibilidade.html">Acessibilidade</a></li>${D.analytics.scriptUrl ? '<li><button class="link" id="pref-cookies">Preferências de cookies</button></li>' : ''}</ul></div>
     </div>
@@ -180,6 +184,9 @@
         <div class="grade-proc">${lista.map((p, i) => cartaoProc(p, i, est)).join('')}</div>
         ${est ? `<p class="aviso">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>')}Os resultados variam de pessoa para pessoa. A indicação depende de avaliação médica individual. Nenhum procedimento é feito sem consulta de avaliação.</p>` : ''}
       </div></section>
+      ${etapasDe(a).length ? `<section class="secao"><div class="envolve"><div class="cab-secao"><div><span class="rotulo">${L('Passo a passo')}</span><h2>${serifUltima(L('O que esperar'))}</h2></div><p>${L('Cada caso é diferente. Na consulta, o médico explica o que vale para você.')}</p></div>
+        <ol class="etapas">${etapasDe(a).map(([t, x], i) => `<li><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${esc(t)}</h3><p>${esc(x)}</p></li>`).join('')}</ol>
+        <div class="acoes">${/cirurg/i.test(a.id) ? `<a class="btn btn-linha" href="guia-cirurgia.html">${L('Guia completo da cirurgia')}</a>` : ''}${a.id === 'cardiologia' ? `<a class="btn btn-linha" href="preparo.html">${L('Preparo para exames')}</a>` : ''}<a class="btn btn-escuro" href="agendar.html?area=${a.id}">${L('Pedir horário online')}</a></div></div></section>` : ''}
       ${pergs.length ? `<section class="secao"><div class="envolve duas-col"><div><span class="rotulo">Dúvidas</span><h2 class="h2">${serifUltima((EN ? 'About ' : 'Sobre ') + a.nome.toLowerCase())}</h2><p class="sub"><a href="duvidas.html">Ver todas as perguntas</a></p></div><div class="perguntas">${pergs.map(p => `<details><summary>${esc(p.pergunta)}</summary><p>${esc(p.resposta)}</p></details>`).join('')}</div></div></section>` : ''}
       <section class="secao"><div class="envolve"><div class="cab-secao"><div><span class="rotulo">Outras áreas</span><h2>${serifUltima(L('Veja também'))}</h2></div></div>
         <div class="outras-areas">${AREAS.filter(x => x !== a).map(x => `<a href="${linkArea(x)}">${x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy">` : ''}<span>${esc(x.nome)}</span>${ic.seta}</a>`).join('')}</div></div></section>`;
@@ -189,7 +196,7 @@
     // CFM: especialidade só aparece com RQE. Sem RQE, aparece como médico/médica.
     const esp = m.especialidade && m.rqe ? `${esc(m.especialidade)} · RQE ${esc(m.rqe)}` : (/^Dra\b/i.test(m.nome) ? 'Médica' : 'Médico');
     return `<article class="medico ${ehEstetica(areaDe(m)) ? 'area-est' : 'area-cardio'}" data-area="${esc(areaDe(m))}"><div class="foto">${m.foto ? `<img src="${esc(m.foto)}" alt="Foto de ${esc(m.nome)}" loading="lazy" width="480" height="408">` : `<span aria-hidden="true">${esc(iniciais(m.nome))}</span>`}</div>
-      <div class="info">${m.funcao ? `<span class="selo">${esc(m.funcao)}</span>` : ''}<h3>${esc(m.nome)}</h3><div class="esp">${esp}</div><div class="crm">CRM/${esc(m.uf)} ${esc(m.crm)}</div>${m.bio ? `<p class="bio">${esc(m.bio)}</p>` : ''}
+      <div class="info">${m.funcao ? `<span class="selo">${esc(m.funcao)}</span>` : ''}<h3><a class="link-medico" href="${linkMedico(m)}">${esc(m.nome)}</a></h3><div class="esp">${esp}</div><div class="crm">CRM/${esc(m.uf)} ${esc(m.crm)}</div>${m.bio ? `<p class="bio">${esc(m.bio)}</p>` : ''}
       <a class="conferir" href="https://portal.cfm.org.br/busca-medicos/" target="_blank" rel="noopener">Conferir registro no CFM<span class="sr"> (abre o site do Conselho Federal de Medicina)</span></a></div></article>`;
   }).join(''));
   const bn = $('#banner-equipe'), comFoto = D.medicos.filter(m => m.foto).slice(0, 4);
@@ -210,7 +217,7 @@
   $$('[data-foto]').forEach(el => { const f = C[el.dataset.foto]; if (f) el.innerHTML = `<img src="${esc(f)}" alt="" loading="lazy">`; else el.hidden = true; });
   put('#lista-historia', (D.historia || []).filter(h => h.titulo).map(h => `<li><span class="ano">${esc(h.ano)}</span><div><h3>${esc(h.titulo)}</h3><p>${esc(h.texto)}</p></div></li>`).join(''));
   put('#lista-valores', (D.valores || []).filter(Boolean).map(v => `<li>${esc(v)}</li>`).join(''));
-  put('#equipe-resumo', D.medicos.filter(m => m.nome).slice(0, 4).map(m => `<a href="equipe.html" class="pessoa"><span class="pessoa-foto">${m.foto ? `<img src="${esc(m.foto)}" alt="" loading="lazy">` : `<i aria-hidden="true">${esc(iniciais(m.nome))}</i>`}</span><b>${esc(m.nome)}</b><span>${m.especialidade && m.rqe ? esc(m.especialidade) : (/^Dra\b/i.test(m.nome) ? 'Médica' : 'Médico')} · CRM/${esc(m.uf)} ${esc(m.crm)}</span></a>`).join(''));
+  put('#equipe-resumo', D.medicos.filter(m => m.nome).slice(0, 4).map(m => `<a href="${linkMedico(m)}" class="pessoa"><span class="pessoa-foto">${m.foto ? `<img src="${esc(m.foto)}" alt="" loading="lazy">` : `<i aria-hidden="true">${esc(iniciais(m.nome))}</i>`}</span><b>${esc(m.nome)}</b><span>${m.especialidade && m.rqe ? esc(m.especialidade) : (/^Dra\b/i.test(m.nome) ? 'Médica' : 'Médico')} · CRM/${esc(m.uf)} ${esc(m.crm)}</span></a>`).join(''));
   put('#lista-estrutura', (D.estrutura || []).filter(e => e.foto).map(e => `<figure><img src="${esc(e.foto)}" alt="${esc(e.legenda || '')}" loading="lazy">${e.legenda ? `<figcaption>${esc(e.legenda)}</figcaption>` : ''}</figure>`).join(''));
   put('#lista-passos', (D.passos || []).filter(p => p.titulo).map((p, i) => `<li><span class="n">${String(i + 1).padStart(2, '0')}</span><div><h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p></div></li>`).join(''));
   const dep = (D.depoimentos || []).filter(d => d.texto);
@@ -349,7 +356,7 @@
       ['contato', `${base}#contato`, 'Contato', i2('<path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/>')]
     ];
     bm.innerHTML = itens.map(([id, href, t, i]) => id === 'agendar'
-      ? `<a class="bm-agendar" href="${esc(href)}" target="_blank" rel="noopener" aria-label="${L('Agendar consulta pelo WhatsApp')}"><span>${i}</span></a>`
+      ? `<a class="bm-agendar" href="${esc(href)}"${fora(href)} aria-label="${L('Agendar consulta')}"><span>${i}</span></a>`
       : `<a href="${href}" data-bm="${id}">${i}<span>${t}</span></a>`).join('');
     const alvos = itens.map(([id]) => id === 'abertura' ? $('.abertura') : $('#' + id)).filter(Boolean);
     const daPagina = { 'clinica.html': 'clinica', 'equipe.html': 'clinica', 'area.html': 'areas', 'duvidas.html': 'clinica' }[nomeArquivo];
@@ -364,6 +371,184 @@
     if (!daPagina) addEventListener('scroll', () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; marcaBarra(); }); }, { passive: true });
     if (alvos.length && !daPagina) marcaBarra();
   }
+
+
+  /* Página de cada médico */
+  const pm = $('#pagina-medico');
+  if (pm) {
+    const q = new URLSearchParams(location.search).get('m'), m = D.medicos.find(x => linkMedico(x).endsWith('=' + q)) || D.medicos[0];
+    if (m) {
+      const esp = m.especialidade && m.rqe ? `${esc(m.especialidade)} · RQE ${esc(m.rqe)}` : L(/^Dra\b/i.test(m.nome) ? 'Médica' : 'Médico');
+      const areasM = AREAS.filter(a => String(BRUTO.medicos[D.medicos.indexOf(m)]?.atende || '').split(',').map(slug).includes(a.id));
+      document.title = `${m.nome} · ${C.nome}`;
+      pm.innerHTML = `<section class="area-topo"><div class="envolve">
+        <a class="voltar" href="equipe.html">${ic.esq} ${L('Toda a equipe')}</a>
+        <div class="medico-perfil"><div class="medico-foto">${m.foto ? `<img src="${esc(m.foto)}" alt="${esc(m.nome)}" fetchpriority="high">` : `<i aria-hidden="true">${esc(iniciais(m.nome))}</i>`}</div>
+          <div>${m.funcao ? `<span class="selo">${esc(m.funcao)}</span>` : ''}<h1>${serifUltima(m.nome)}</h1><p class="esp">${esp}</p><p class="crm">CRM/${esc(m.uf)} ${esc(m.crm)}</p>
+            ${m.bio ? `<p class="bio">${esc(m.bio)}</p>` : ''}${m.formacao ? `<p class="bio"><b>${L('Formação')}:</b> ${esc(m.formacao)}</p>` : ''}
+            ${areasM.length ? `<div class="medico-areas"><span class="rotulo">${L('Áreas')}</span>${areasM.map(a => `<a href="${linkArea(a)}">${esc(a.nome)}</a>`).join('')}</div>` : ''}
+            <div class="acoes"><a class="btn btn-escuro" href="agendar.html?medico=${linkMedico(m).split('=')[1]}">${L('Pedir horário com')} ${esc(m.nome.split(' ').slice(0, 2).join(' '))}</a>
+            <a class="btn btn-linha" href="https://portal.cfm.org.br/busca-medicos/" target="_blank" rel="noopener">${L('Conferir registro no CFM')}</a></div></div></div></div></section>`;
+    }
+  }
+
+  /* Preparo para exames, guia da cirurgia, imprensa */
+  const linhas = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
+  put('#lista-exames', (D.exames || []).filter(x => x.titulo).map(x => `<details class="exame"><summary><span><b>${esc(x.titulo)}</b>${x.duracao ? `<small>${esc(x.duracao)}</small>` : ''}</span><span class="mais" aria-hidden="true"></span></summary>
+    <div class="exame-corpo"><div><span class="rotulo">${L('Antes do exame')}</span><ul>${linhas(x.preparo).map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>${x.levar ? `<div><span class="rotulo">${L('O que levar')}</span><p>${esc(x.levar)}</p></div>` : ''}</div></details>`).join('')
+    + `<p class="aviso-claro">${L('Cada pedido médico pode ter orientações próprias. Na dúvida, siga o que seu médico disse e confirme com a recepção.')}</p>`);
+  put('#lista-guia', (D.guiaCirurgia || []).filter(x => x.titulo).map((x, i) => `<li><span class="n">${String(i + 1).padStart(2, '0')}</span><div><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></div></li>`).join(''));
+  const al = (D.alertasCirurgia || []).filter(Boolean);
+  put('#alertas-cir', al.length ? `<h2>${L('Depois da alta, procure o pronto-socorro se tiver')}</h2><ul>${al.map(a => `<li>${esc(a)}</li>`).join('')}</ul><p>${L('Em emergência, ligue 192 (SAMU).')}</p>` : '');
+  const imp = (D.imprensa || []).filter(x => x.titulo);
+  put('#lista-imprensa', imp.length ? imp.map(x => `<a class="materia" href="${esc(x.link || '#')}"${x.link ? ' target="_blank" rel="noopener"' : ''}><span class="rotulo">${esc(x.veiculo || '')}${x.data ? ` · ${esc(x.data)}` : ''}</span><b>${esc(x.titulo)}</b>${x.link ? `<span class="area-ver">${L('Ler matéria')} ${ic.seta}</span>` : ''}</a>`).join('') : `<p class="aviso-claro">${L('Em breve.')}</p>`);
+
+  /* Tour: todas as fotos da clínica em tela grande, com setas e miniaturas */
+  const tr = $('#tour');
+  if (tr) {
+    const fotos = [...new Map([[C.fotoSobre, L('Sala de espera')], [C.fotoRecepcao, L('Atendimento')], ...(D.estrutura || []).map(e => [e.foto, e.legenda]), ...(D.galeria || []).map(g => [g.foto, g.legenda])].filter(([f]) => f))];
+    let at = 0;
+    tr.innerHTML = `<div class="tour-palco"><img id="tour-img" alt=""><button type="button" class="seta tour-ant" aria-label="${L('Anterior')}">${ic.esq}</button><button type="button" class="seta tour-prox" aria-label="${L('Próximo')}">${ic.dir}</button><p class="tour-leg" id="tour-leg" aria-live="polite"></p></div>
+      <div class="tour-mini">${fotos.map(([f, l], i) => `<button type="button" data-i="${i}" aria-label="${esc(l || String(i + 1))}"><img src="${esc(f)}" alt="" loading="lazy"></button>`).join('')}</div>`;
+    const mostra = i => { at = (i + fotos.length) % fotos.length; const [f, l] = fotos[at]; $('#tour-img').src = f; $('#tour-img').alt = l || ''; $('#tour-leg').textContent = `${at + 1} / ${fotos.length}${l ? ' · ' + l : ''}`; $$('.tour-mini button', tr).forEach((b, j) => b.setAttribute('aria-current', j === at)); };
+    $('.tour-ant', tr).onclick = () => mostra(at - 1); $('.tour-prox', tr).onclick = () => mostra(at + 1);
+    $$('.tour-mini button', tr).forEach(b => b.onclick = () => mostra(+b.dataset.i));
+    addEventListener('keydown', e => { if (e.key === 'ArrowLeft') mostra(at - 1); if (e.key === 'ArrowRight') mostra(at + 1); });
+    let x0 = null; $('.tour-palco', tr).addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    $('.tour-palco', tr).addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) mostra(at + (dx < 0 ? 1 : -1)); x0 = null; });
+    if (fotos.length) mostra(0);
+  }
+
+  /* Agenda online: área → serviço → médico → dia → horário → dados. A recepção confirma depois. */
+  const ag = $('#agendar');
+  if (ag) {
+    const qs = new URLSearchParams(location.search), DIAS = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+    const atende = (m, a) => String(BRUTO.medicos[D.medicos.indexOf(m)]?.atende || '').split(',').map(slug).includes(a.id);
+    const idMed = m => linkMedico(m).split('=')[1];
+    let st = { area: AREAS.find(a => a.id === qs.get('area')) || null, medico: D.medicos.find(m => idMed(m) === qs.get('medico')) || null, servico: '', dia: '', hora: '' };
+    if (st.medico && !st.area) st.area = AREAS.find(a => atende(st.medico, a)) || null;
+    const hojeSP = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+    const diaMais = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+    const semana = d => new Date(d + 'T12:00:00Z').getUTCDay();
+    // ponytail: São Paulo sem horário de verão (fuso fixo -03:00); revisar se o horário de verão voltar
+    const iso = (d, h) => `${d}T${h}:00-03:00`;
+    const horarios = m => { const out = [], [hi, mi] = m.agendaInicio.split(':').map(Number), [hf, mf] = m.agendaFim.split(':').map(Number), passo = Number(m.agendaDuracao) || 30; for (let t = hi * 60 + mi; t + passo <= hf * 60 + mf; t += passo) out.push(`${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`); return out; };
+    const passo = (n, titulo, corpo, ativo = true) => `<section class="ag-passo${ativo ? '' : ' fechado'}"><h2><span>${n}</span>${titulo}</h2>${ativo ? corpo : ''}</section>`;
+    let ocupados = [];
+    const desenhaAg = async () => {
+      const meds = st.area ? D.medicos.filter(m => atende(m, st.area)) : [];
+      if (st.medico && st.area && !atende(st.medico, st.area)) st.medico = null;
+      let html = passo(1, L('Área'), `<div class="ag-opcoes">${AREAS.map(a => `<button type="button" data-area="${a.id}" aria-pressed="${st.area === a}">${esc(a.nome)}</button>`).join('')}</div>`);
+      if (st.area) {
+        const servs = procDe(st.area);
+        html += passo(2, L('Serviço (opcional)'), `<select id="ag-servico"><option value="">${L('Consulta / ainda não sei')}</option>${servs.map(p => `<option${st.servico === p.titulo ? ' selected' : ''}>${esc(p.titulo)}</option>`).join('')}</select>`);
+        html += passo(3, L('Médico'), meds.length ? `<div class="ag-medicos">${meds.map(m => `<button type="button" data-med="${idMed(m)}" aria-pressed="${st.medico === m}"><span class="pessoa-foto">${m.foto ? `<img src="${esc(m.foto)}" alt="">` : `<i>${esc(iniciais(m.nome))}</i>`}</span><b>${esc(m.nome)}</b><small>${m.especialidade && m.rqe ? esc(m.especialidade) : ''}</small></button>`).join('')}</div>`
+          : `<p>${L('Esta área ainda não tem agenda online. Fale com a recepção:')} <a class="btn btn-linha" href="${esc(zapServico(st.area.nome))}" target="_blank" rel="noopener">WhatsApp</a></p>`);
+      } else html += passo(2, L('Serviço (opcional)'), '', false) + passo(3, L('Médico'), '', false);
+      if (st.medico) {
+        const m = st.medico, h0 = hojeSP(), dias = [], ds = String(m.agendaDias).split(',').map(Number);
+        for (let i = 0; dias.length < 14 && i < 60; i++) { const d = diaMais(h0, i); if (ds.includes(semana(d))) dias.push(d); }
+        if (!st.dia || !dias.includes(st.dia)) st.dia = dias[0] || '';
+        html += passo(4, L('Dia'), `<div class="ag-dias">${dias.map(d => `<button type="button" data-dia="${d}" aria-pressed="${st.dia === d}"><small>${DIAS[semana(d)]}</small><b>${d.slice(8)}/${d.slice(5, 7)}</b></button>`).join('')}</div>`);
+        const livres = horarios(m).filter(h => Date.parse(iso(st.dia, h)) > Date.now() + 3600e3);
+        html += passo(5, L('Horário'), livres.length ? `<div class="ag-horas">${livres.map(h => { const oc = ocupados.some(o => Date.parse(o) === Date.parse(iso(st.dia, h))); return `<button type="button" data-hora="${h}" aria-pressed="${st.hora === h}"${oc ? ` disabled title="${L('Ocupado')}"` : ''}>${h}</button>`; }).join('')}</div>` : `<p>${L('Sem horários neste dia. Escolha outro.')}</p>`);
+      } else html += passo(4, L('Dia'), '', false) + passo(5, L('Horário'), '', false);
+      html += passo(6, L('Seus dados'), st.hora ? `<form class="form" id="ag-form" novalidate>
+          <p class="ag-resumo">${esc(st.area.nome)}${st.servico ? ` · ${esc(st.servico)}` : ''} · ${esc(st.medico.nome)} · ${DIAS[semana(st.dia)]} ${st.dia.slice(8)}/${st.dia.slice(5, 7)} ${L('às')} ${st.hora}</p>
+          <div class="campo"><label for="ag-nome">${L('Nome')}</label><input id="ag-nome" name="nome" autocomplete="name" maxlength="80" required></div>
+          <div class="campo"><label for="ag-contato">${L('Celular com DDD (WhatsApp)')}</label><input id="ag-contato" name="contato" autocomplete="tel" inputmode="tel" maxlength="40" required></div>
+          <p class="alerta-saude">${L('Não informe dados de saúde aqui. Eles serão tratados na consulta.')}</p>
+          <label class="isca" aria-hidden="true">${L('Não preencha')}<input name="site" tabindex="-1" autocomplete="off"></label>
+          <label class="check"><input type="checkbox" name="consentimento" value="sim"><span>${L('Li a')} <a href="privacidade.html">${L('Política de Privacidade')}</a> ${L('e concordo com o uso destes dados apenas para a clínica confirmar meu horário.')}</span></label>
+          <p class="erro-geral" id="ag-erro" role="alert"></p>
+          <div class="acoes"><button class="btn btn-escuro" type="submit">${L('Enviar pedido')}</button>
+          <a class="btn btn-linha" href="${esc(zapCom((EN ? "Hello, I'd like to book: " : 'Olá, gostaria de agendar: ') + [st.area.nome, st.servico, st.medico.nome, `${st.dia.slice(8)}/${st.dia.slice(5, 7)} ${st.hora}`].filter(Boolean).join(' · ')))}" target="_blank" rel="noopener">${L('Prefiro combinar pelo WhatsApp')}</a></div></form>` : '', !!st.hora);
+      ag.innerHTML = html;
+      $$('[data-area]', ag).forEach(b => b.onclick = () => { st.area = AREAS.find(a => a.id === b.dataset.area); st.medico = null; st.servico = ''; st.hora = ''; desenhaAg(); });
+      $('#ag-servico')?.addEventListener('change', e => { st.servico = e.target.value; });
+      $$('[data-med]', ag).forEach(b => b.onclick = () => { st.medico = D.medicos.find(m => idMed(m) === b.dataset.med); st.dia = ''; st.hora = ''; carregaOcupados(); });
+      $$('[data-dia]', ag).forEach(b => b.onclick = () => { st.dia = b.dataset.dia; st.hora = ''; desenhaAg(); });
+      $$('[data-hora]', ag).forEach(b => b.onclick = () => { st.hora = b.dataset.hora; desenhaAg(); setTimeout(() => $('#ag-nome')?.focus(), 50); });
+      const f = $('#ag-form');
+      if (f) { const t0 = Date.now(); f.onsubmit = async ev => {
+        ev.preventDefault(); const v = Object.fromEntries(new FormData(f)), er = $('#ag-erro');
+        if (v.nome.trim().length < 2) return er.textContent = L('Escreva seu nome.');
+        if (fone(v.contato).length < 10) return er.textContent = L('Informe um celular com DDD.');
+        if (!v.consentimento) return er.textContent = L('Marque para podermos confirmar seu horário.');
+        const bt = f.querySelector('button[type=submit]'); bt.disabled = true; bt.textContent = L('Enviando...');
+        const r = await fetch('api/agenda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...v, inicio: iso(st.dia, st.hora), medico: BRUTO.medicos[D.medicos.indexOf(st.medico)].nome, servico: st.servico, ms: Date.now() - t0 }) }).catch(() => null);
+        const j = r ? await r.json().catch(() => ({})) : {};
+        if (r?.ok && j.token) { ag.innerHTML = `<div class="ag-ok"><h2>${serifUltima(L('Pedido enviado!'))}</h2><p>${L('A recepção vai confirmar seu horário pelo WhatsApp ou telefone, em horário de atendimento. Guarde o link abaixo para acompanhar ou cancelar.')}</p><div class="acoes"><a class="btn btn-escuro" href="confirmar.html?t=${esc(j.token)}">${L('Acompanhar meu pedido')}</a><a class="btn btn-linha" href="index.html">${L('Voltar ao início')}</a></div></div>`; return; }
+        if (r?.status === 409) { er.textContent = L('Esse horário acabou de ser pedido por outra pessoa. Escolha outro.'); st.hora = ''; await carregaOcupados(); return; }
+        er.innerHTML = `${esc(j.erro && !/ocupado/.test(j.erro) ? L(j.erro) : L('Não foi possível enviar agora.'))} <a href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp</a>`;
+        bt.disabled = false; bt.textContent = L('Enviar pedido');
+      }; }
+    };
+    const carregaOcupados = async () => {
+      if (!st.medico) return desenhaAg();
+      const de = hojeSP(), ate = diaMais(de, 60), nome = BRUTO.medicos[D.medicos.indexOf(st.medico)].nome;
+      const r = await fetch(`api/agenda/ocupados?medico=${encodeURIComponent(nome)}&de=${de}&ate=${ate}`).catch(() => null);
+      ocupados = r?.ok ? await r.json() : []; desenhaAg();
+    };
+    carregaOcupados();
+  }
+
+  /* Confirmação do pedido pelo link (confirmar.html?t=...) */
+  const cf2 = $('#confirmar');
+  if (cf2) {
+    const t = new URLSearchParams(location.search).get('t') || '';
+    const nomeSt = { pendente: L('Aguardando a recepção confirmar'), confirmado: L('Confirmado pela clínica'), presenca: L('Presença confirmada'), cancelado: L('Cancelado') };
+    const quando = i => new Date(i).toLocaleString(EN ? 'en-US' : 'pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' });
+    const mostra = async () => {
+      const r = await fetch('api/agenda/ver?t=' + encodeURIComponent(t)).catch(() => null), a = r?.ok ? await r.json() : null;
+      if (!a) { cf2.innerHTML = `<h1>${serifUltima(L('Pedido não encontrado'))}</h1><p>${L('Confira o link ou fale com a recepção.')}</p><div class="acoes"><a class="btn btn-escuro" href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp</a></div>`; return; }
+      const futuro = Date.parse(a.inicio) > Date.now();
+      cf2.innerHTML = `<span class="rotulo">${L('Seu pedido')}</span><h1>${serifUltima((EN ? 'Hello, ' : 'Olá, ') + a.nome)}</h1>
+        <div class="conf-card st-${esc(a.status)}"><b class="conf-st">${nomeSt[a.status] || esc(a.status)}</b><p class="conf-quando">${esc(quando(a.inicio))}</p><p>${esc(L(a.medico))}${a.servico ? ` · ${esc(L(a.servico))}` : ''}</p><p>${esc(C.endereco)} · ${esc(C.bairroCidade)}</p></div>
+        <p class="aviso-claro">${a.status === 'pendente' ? L('Assim que a recepção confirmar, você recebe a mensagem e pode confirmar sua presença aqui.') : a.status === 'confirmado' ? L('Toque em confirmar presença para avisar que você vem.') : ''}</p>
+        <div class="acoes">${a.status === 'confirmado' && futuro ? `<button class="btn btn-escuro" data-acao="presenca">${L('Confirmo minha presença')}</button>` : ''}
+        ${a.status !== 'cancelado' && futuro ? `<button class="btn btn-linha" data-acao="cancelar">${L('Cancelar horário')}</button>` : ''}<a class="btn btn-linha" href="${esc(C.linkMapa)}" target="_blank" rel="noopener">${L('Como chegar')}</a></div>`;
+      $$('[data-acao]', cf2).forEach(b => b.onclick = async () => {
+        if (b.dataset.acao === 'cancelar' && b.dataset.certeza !== '1') { b.dataset.certeza = '1'; b.textContent = L('Toque de novo para cancelar'); return; }
+        b.disabled = true;
+        const r2 = await fetch('api/agenda/acao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t, acao: b.dataset.acao }) }).catch(() => null);
+        if (!r2?.ok) b.textContent = L('Não foi possível. Fale com a recepção.'); else mostra();
+      });
+    };
+    mostra();
+  }
+
+  /* Assistente de dúvidas (respostas prontas, sem inteligência artificial e sem guardar conversa) */
+  if (!previa) {
+    const chat = document.createElement('div'); chat.className = 'chat';
+    const respostas = [
+      [/hor[aá]rio|abre|fecha|funciona|open|hours/i, () => `${status().txt}. ${D.horarios.map(h => `${h.dias}: ${h.abre}–${h.fecha}`).join(' · ')}.`],
+      [/endere|onde fica|chegar|local|address|where/i, () => `${C.endereco}, ${C.bairroCidade}. <a href="${esc(C.linkMapa)}" target="_blank" rel="noopener">${L('Como chegar')}</a>`],
+      [/conv[eê]nio|plano|insurance/i, () => `${D.convenios.filter(Boolean).join(', ')}. <a href="duvidas.html">${L('Convênios e dúvidas')}</a>`],
+      [/agend|marcar|consulta|hor[aá]rio livre|book|appointment/i, () => `<a href="agendar.html">${L('Pedir horário online')}</a> · <a href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp</a>`],
+      [/preparo|jejum|exame|fasting|test|prep|exam/i, () => `<a href="preparo.html">${L('Preparo para exames')}</a>`],
+      [/urg[eê]ncia|emerg|dor no peito|chest/i, () => L('Não somos pronto-socorro. Em dor no peito, falta de ar ou outra emergência, ligue 192 (SAMU) ou procure o pronto atendimento mais próximo.')],
+      [/pre[cç]o|valor|quanto custa|price|cost/i, () => `${L('Os valores são informados pela recepção.')} <a href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp</a>`]
+    ];
+    const acha = txt => { for (const [r, f] of respostas) if (r.test(txt)) return f(); const p = D.perguntas.find(x => slug(x.pergunta).split('-').filter(w => w.length > 4).some(w => slug(txt).includes(w))); return p ? esc(p.resposta) : `${L('Não encontrei essa resposta. Fale com a recepção:')} <a href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp</a>`; };
+    const sugestoes = [L('Horário de atendimento'), L('Endereço'), L('Convênios'), L('Agendar'), L('Preparo para exames')];
+    chat.innerHTML = `<button type="button" class="chat-abre" aria-expanded="false" aria-controls="chat-caixa">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/>')}<span>${L('Dúvidas?')}</span></button>
+      <div class="chat-caixa" id="chat-caixa" role="dialog" aria-label="${L('Dúvidas rápidas')}" hidden><div class="chat-topo"><b>${L('Dúvidas rápidas')}</b><button type="button" class="chat-fecha" aria-label="${L('Fechar')}">×</button></div>
+      <div class="chat-msgs" aria-live="polite"><p class="chat-b">${L('Olá! Posso ajudar com horário, endereço, convênios, agendamento e preparo de exames. Não escreva dados de saúde aqui.')}</p></div>
+      <div class="chat-sug">${sugestoes.map(t => `<button type="button">${esc(t)}</button>`).join('')}</div>
+      <form class="chat-form"><input aria-label="${L('Sua pergunta')}" placeholder="${L('Escreva sua dúvida')}" maxlength="140"><button class="btn btn-escuro" type="submit">${L('Enviar')}</button></form></div>`;
+    document.body.appendChild(chat);
+    const cx = $('.chat-caixa', chat), ab = $('.chat-abre', chat), msgs = $('.chat-msgs', chat);
+    const pergunta = t => { if (!t.trim()) return; msgs.insertAdjacentHTML('beforeend', `<p class="chat-u">${esc(t)}</p><p class="chat-b">${acha(t)}</p>`); msgs.scrollTop = msgs.scrollHeight; };
+    const abre = v => { cx.hidden = !v; ab.setAttribute('aria-expanded', v); chat.classList.toggle('aberto', v); if (v) $('input', cx).focus(); };
+    ab.onclick = () => abre(cx.hidden); $('.chat-fecha', chat).onclick = () => { abre(false); ab.focus(); };
+    $$('.chat-sug button', chat).forEach(b => b.onclick = () => pergunta(b.textContent));
+    $('.chat-form', chat).onsubmit = e => { e.preventDefault(); const i = $('input', cx); pergunta(i.value); i.value = ''; };
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !cx.hidden) { abre(false); ab.focus(); } });
+  }
+
+  /* App no celular (PWA): pode instalar na tela inicial */
+  if (!previa && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
   /* Linha de batimento no começo de cada seção: se desenha quando aparece */
   $$('main .secao > .envolve').forEach(env => env.insertAdjacentHTML('afterbegin', '<div class="ecg-sep" aria-hidden="true"><svg viewBox="0 0 220 40"><path d="M0 24h70l8-12 9 22 10-30 10 34 8-14h105"/></svg><i></i></div>'));
