@@ -58,12 +58,19 @@
   /* Foto da recepção */
   const pf = $('#painel-foto');
   if (pf && C.videoRecepcao && !calmo) { pf.insertAdjacentHTML('afterbegin', `<video src="${esc(C.videoRecepcao)}"${C.fotoRecepcao ? ` poster="${esc(C.fotoRecepcao)}"` : ''} autoplay muted loop playsinline aria-label="Vídeo da recepção da ${esc(C.nome)}"></video>`); pf.classList.add('com-foto', 'com-video'); }
-  else if (pf && C.fotoRecepcao) { pf.insertAdjacentHTML('afterbegin', `<img src="${esc(C.fotoRecepcao)}" alt="Recepção da ${esc(C.nome)}" fetchpriority="high">`); pf.classList.add('com-foto'); }
+  else if (pf && C.fotoRecepcao) {
+    // Foto do topo + fotos da estrutura e do "Sobre", trocando sozinhas
+    const fotos = [...new Map([[C.fotoRecepcao, `Recepção da ${C.nome}`], ...(D.estrutura || []).filter(e => e.foto).map(e => [e.foto, e.legenda || '']), ...(C.fotoSobre ? [[C.fotoSobre, '']] : [])])];
+    pf.insertAdjacentHTML('afterbegin', fotos.map(([f, alt], i) => `<img class="slide${i ? '' : ' on'}" src="${esc(f)}" alt="${esc(alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join(''));
+    pf.classList.add('com-foto');
+    const sl = $$('.slide', pf);
+    if (sl.length > 1 && !calmo && !previa) { let at = 0; setInterval(() => { if (document.hidden) return; sl[at].classList.remove('on'); at = (at + 1) % sl.length; sl[at].classList.add('on'); }, 4500); }
+  }
 
   /* Cabeçalho */
   const topo = $('#topo');
   if (topo) {
-    const links = [[`${base}#areas`, 'Serviços'], ['clinica.html', 'A clínica'], ['clinica.html#equipe', 'Equipe'], ['duvidas.html', 'Convênios e dúvidas'], [`${base}#contato`, 'Contato']];
+    const links = [[`${base}#areas`, 'Serviços'], ['clinica.html', 'A clínica'], ['equipe.html', 'Equipe'], ['duvidas.html', 'Convênios e dúvidas'], [`${base}#contato`, 'Contato']];
     topo.className = 'topo';
     topo.innerHTML = `<div class="envolve">
       <a class="marca" href="index.html" aria-label="${esc(C.nome)}, página inicial"><i aria-hidden="true">${letra}</i>${esc(C.nome)}</a>
@@ -85,7 +92,7 @@
     rod.innerHTML = `<div class="envolve"><div class="grade">
       <div><a class="marca" href="index.html"><i aria-hidden="true">${letra}</i>${esc(C.nome)}</a><p>${esc(C.descricao)}</p></div>
       <div><h4>Serviços</h4><ul>${AREAS.map(a => `<li><a href="${linkArea(a)}">${esc(a.nome)}</a></li>`).join('')}</ul></div>
-      <div><h4>Clínica</h4><ul><li><a href="clinica.html">A clínica</a></li><li><a href="clinica.html#equipe">Equipe</a></li><li><a href="duvidas.html">Convênios</a></li><li><a href="duvidas.html#perguntas">Perguntas</a></li></ul></div>
+      <div><h4>Clínica</h4><ul><li><a href="clinica.html">A clínica</a></li><li><a href="equipe.html">Equipe</a></li><li><a href="duvidas.html">Convênios</a></li><li><a href="duvidas.html#perguntas">Perguntas</a></li></ul></div>
       <div><h4>Contato</h4><ul><li><a href="tel:${fone(C.telefone)}">${esc(C.telefone)}</a></li><li><a href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp ${esc(zapLegivel(C.whatsapp))}</a></li><li><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></li><li>${esc(C.endereco)}<br>${esc(C.bairroCidade)}</li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="privacidade.html">Política de privacidade</a></li><li><a href="cookies.html">Política de cookies</a></li><li><a href="termos.html">Termos de uso</a></li><li><a href="acessibilidade.html">Acessibilidade</a></li>${D.analytics.scriptUrl ? '<li><button class="link" id="pref-cookies">Preferências de cookies</button></li>' : ''}</ul></div>
     </div>
@@ -181,7 +188,10 @@
     bn.innerHTML = `<div class="banner-fotos">${comFoto.map(m => `<img src="${esc(m.foto)}" alt="" loading="lazy">`).join('')}</div>
       <div class="banner-txt"><span class="rotulo">${esc(T.bannerRotulo || '')}</span><p>${serifUltima(T.bannerTitulo || '')}</p></div>`;
   }
-  const gal = (D.galeria || []).filter(g => g.foto);
+  // Na página "A clínica" as 3 primeiras fotos (Sobre + 2 da galeria) ficam no topo; a galeria mostra o resto
+  let gal = (D.galeria || []).filter(g => g.foto);
+  const cf = $('#clinica-fotos');
+  if (cf) { const topo = [C.fotoSobre, ...gal.map(g => g.foto)].filter(Boolean).slice(0, 3); cf.className = `area-fotos n${topo.length}`; cf.innerHTML = topo.map((f, i) => `<img src="${esc(f)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join(''); gal = gal.filter(g => !topo.includes(g.foto)); }
   if (gal.length >= 2 && $('#galeria')) {
     $('#galeria').hidden = false;
     put('#lista-galeria', gal.map((g, i) => `<figure class="${i === 0 ? 'alta' : i === 1 ? 'larga' : ''}"><img src="${esc(g.foto)}" alt="${esc(g.legenda || '')}" loading="lazy">${g.legenda ? `<figcaption>${esc(g.legenda)}</figcaption>` : ''}</figure>`).join(''));
@@ -258,7 +268,7 @@
       gp.setAttribute('aria-labelledby', `gt-${i}`);
       gp.classList.toggle('area-est', ehEstetica(c.area)); gp.classList.toggle('area-cardio', !ehEstetica(c.area));
       gp.innerHTML = `<span class="rotulo">${esc(c.area)}</span><h3>${esc(c.opcao)}</h3><p>${esc(c.explica)}</p>
-        ${quem.length ? `<div><span class="rotulo" style="display:block;margin-bottom:10px">Quem atende</span><div class="quem-atende">${quem.map(m => `<a href="${$('#equipe') ? '' : 'clinica.html'}#equipe" data-area="${esc(c.area)}"><i aria-hidden="true">${m.foto ? `<img src="${esc(m.foto)}" alt="" loading="lazy" width="32" height="32">` : esc(iniciais(m.nome))}</i><span>${esc(m.nome)}<small>CRM/${esc(m.uf)} ${esc(m.crm)}</small></span></a>`).join('')}</div></div>` : ''}
+        ${quem.length ? `<div><span class="rotulo" style="display:block;margin-bottom:10px">Quem atende</span><div class="quem-atende">${quem.map(m => `<a href="${$('#equipe') ? '' : 'equipe.html'}#equipe" data-area="${esc(c.area)}"><i aria-hidden="true">${m.foto ? `<img src="${esc(m.foto)}" alt="" loading="lazy" width="32" height="32">` : esc(iniciais(m.nome))}</i><span>${esc(m.nome)}<small>CRM/${esc(m.uf)} ${esc(m.crm)}</small></span></a>`).join('')}</div></div>` : ''}
         <div class="acoes"><a class="btn btn-escuro" href="${esc(zapServico(c.agendar || c.opcao))}" target="_blank" rel="noopener">Agendar ${esc(c.agendar || c.opcao)} ${ic.seta}</a></div>`;
       $$('[data-area]', gp).forEach(a => a.addEventListener('click', () => $$('#filtros-equipe button').find(b => b.textContent === a.dataset.area)?.click()));
     };
@@ -329,7 +339,7 @@
       ? `<a class="bm-agendar" href="${esc(href)}" target="_blank" rel="noopener" aria-label="Agendar consulta pelo WhatsApp"><span>${i}</span></a>`
       : `<a href="${href}" data-bm="${id}">${i}<span>${t}</span></a>`).join('');
     const alvos = itens.map(([id]) => id === 'abertura' ? $('.abertura') : $('#' + id)).filter(Boolean);
-    const daPagina = { 'clinica.html': 'clinica', 'area.html': 'areas', 'duvidas.html': 'clinica' }[nomeArquivo];
+    const daPagina = { 'clinica.html': 'clinica', 'equipe.html': 'clinica', 'area.html': 'areas', 'duvidas.html': 'clinica' }[nomeArquivo];
     if (daPagina) $$('[data-bm]', bm).forEach(a => a.classList.toggle('on', a.dataset.bm === daPagina));
     // a seção ativa é a última cujo topo já passou de 40% da tela
     const marcaBarra = () => {

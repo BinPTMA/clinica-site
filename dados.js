@@ -239,20 +239,28 @@ window.DADOS = {
   },
   "galeria": [
     {
-      "foto": "img/clinica.webp",
-      "legenda": "Sala de espera"
+      "foto": "img/estrutura-recepcao.webp",
+      "legenda": "Recepção"
+    },
+    {
+      "foto": "img/estrutura-consultorio.webp",
+      "legenda": "Consultório"
     },
     {
       "foto": "img/equipe-grupo.webp",
       "legenda": "Parte da equipe"
     },
     {
+      "foto": "img/medicoconsulta.webp",
+      "legenda": "Consulta"
+    },
+    {
       "foto": "img/facial-skinbooster.webp",
       "legenda": "Sala de procedimentos"
     },
     {
-      "foto": "img/medicoconsulta.webp",
-      "legenda": "Consultório"
+      "foto": "img/cardio-ecocardiograma.webp",
+      "legenda": "Exame de ecocardiograma"
     }
   ],
   "areas": [
@@ -427,16 +435,16 @@ window.DADOS = {
   ],
   "estrutura": [
     {
-      "foto": "img/estrutura-recepcao.webp",
-      "legenda": "Recepção"
-    },
-    {
-      "foto": "img/estrutura-consultorio.webp",
-      "legenda": "Consultório"
-    },
-    {
       "foto": "img/estrutura-sala-exames.webp",
       "legenda": "Sala de exames"
+    },
+    {
+      "foto": "img/hero.webp",
+      "legenda": "Atendimento"
+    },
+    {
+      "foto": "img/corporal-principal.webp",
+      "legenda": "Sala de avaliação"
     }
   ],
   "passos": [

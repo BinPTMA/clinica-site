@@ -766,5 +766,11 @@ main .secao.escuro { border-radius: 50% 50% 50% 50% / var(--curva) var(--curva) 
 @media (max-width: 700px) {
   .painel-foto.com-foto { display: flex; flex-direction: column; min-height: 0; aspect-ratio: auto; overflow: visible; background: none; border-radius: 0; }
   .painel-foto.com-foto > img, .painel-foto.com-foto > video { position: relative; inset: auto; height: auto; aspect-ratio: 4 / 5; border-radius: calc(var(--raio) + 6px); }
+  .painel-foto.com-foto > img.slide:not(:first-child) { position: absolute; top: 0; left: 0; right: 0; }
+  .painel-foto.com-foto::before { display: none; }
   .painel-foto.com-foto .hoje { position: relative; left: auto; right: auto; bottom: auto; margin: -56px 12px 0; }
 }
+
+/* fotos do topo trocando (15/11) */
+.painel-foto img.slide { opacity: 0; transition: opacity 1.2s ease; }
+.painel-foto img.slide.on { opacity: 1; }
