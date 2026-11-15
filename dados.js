@@ -46,7 +46,7 @@ window.DADOS = {
     "areasRotulo": "Atendimentos",
     "areasTitulo": "Do coração à pele, com avaliação antes",
     "areasTexto": "As cirurgias são feitas em hospitais parceiros. Consultas, exames, preparo e retornos acontecem aqui na clínica. Escolha uma área para ver os serviços.",
-    "sobreRotulo": "A clínica",
+    "sobreRotulo": "Sobre a clínica",
     "sobreTitulo": "Uma abordagem que enxerga você por inteiro",
     "sobreTexto": "Reunimos cirurgia cardiovascular, cardiologia, estética e saúde integrativa no mesmo lugar, com conversa entre as especialidades. Toda decisão parte de uma avaliação médica individual.",
     "estruturaRotulo": "Estrutura",
@@ -58,7 +58,14 @@ window.DADOS = {
     "depoimentosTitulo": "Quem já passou por aqui",
     "ctaRotulo": "Agende sua avaliação",
     "ctaTitulo": "O primeiro passo para cuidar de você por inteiro",
-    "ctaTexto": "Fale com a recepção e escolha um horário que funcione para você."
+    "ctaTexto": "Fale com a recepção e escolha um horário que funcione para você.",
+    "historiaRotulo": "Nossa história",
+    "historiaTitulo": "Do consultório à clínica de hoje",
+    "historiaTexto": "Começamos com a cirurgia cardiovascular e fomos trazendo, aos poucos, as especialidades que os pacientes pediam.",
+    "missaoRotulo": "O que nos guia",
+    "missaoTitulo": "Missão, visão e valores",
+    "missaoTexto": "Cuidar do coração e da pele com avaliação individual, explicando cada passo antes de qualquer decisão.",
+    "visaoTexto": "Ser a clínica que o paciente indica pela clareza no atendimento e pela conversa entre os médicos que cuidam dele."
   },
   "diretorTecnico": {
     "nome": "Dr. Bruno Oliveira",
@@ -481,5 +488,38 @@ window.DADOS = {
       "nome": "A. L., paciente",
       "foto": "img/depoimento-avatar-3.webp"
     }
+  ],
+  "historia": [
+    {
+      "ano": "2012",
+      "titulo": "O primeiro consultório",
+      "texto": "O Dr. Bruno Oliveira abre o consultório de cirurgia cardiovascular nos Jardins."
+    },
+    {
+      "ano": "2016",
+      "titulo": "Cardiologia e exames",
+      "texto": "Chegam a cardiologia clínica e os exames do coração, no mesmo endereço."
+    },
+    {
+      "ano": "2020",
+      "titulo": "Dermatologia e estética",
+      "texto": "A pele passa a ser cuidada aqui também, sempre com consulta de avaliação."
+    },
+    {
+      "ano": "2024",
+      "titulo": "Saúde integrativa",
+      "texto": "Nutrição e reabilitação cardíaca completam o acompanhamento."
+    },
+    {
+      "ano": "Hoje",
+      "titulo": "Uma equipe só",
+      "texto": "Mais de 12 profissionais que conversam entre si sobre cada paciente."
+    }
+  ],
+  "valores": [
+    "Avaliação antes de qualquer procedimento",
+    "Explicar riscos e alternativas com clareza",
+    "Conversa entre as especialidades",
+    "Respeito ao tempo e à privacidade de cada paciente"
   ]
 };

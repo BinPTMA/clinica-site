@@ -198,6 +198,9 @@
   }
   /* Sobre, estrutura, como funciona, depoimentos e chamada final */
   $$('[data-foto]').forEach(el => { const f = C[el.dataset.foto]; if (f) el.innerHTML = `<img src="${esc(f)}" alt="" loading="lazy">`; else el.hidden = true; });
+  put('#lista-historia', (D.historia || []).filter(h => h.titulo).map(h => `<li><span class="ano">${esc(h.ano)}</span><div><h3>${esc(h.titulo)}</h3><p>${esc(h.texto)}</p></div></li>`).join(''));
+  put('#lista-valores', (D.valores || []).filter(Boolean).map(v => `<li>${esc(v)}</li>`).join(''));
+  put('#equipe-resumo', D.medicos.filter(m => m.nome).slice(0, 4).map(m => `<a href="equipe.html" class="pessoa"><span class="pessoa-foto">${m.foto ? `<img src="${esc(m.foto)}" alt="" loading="lazy">` : `<i aria-hidden="true">${esc(iniciais(m.nome))}</i>`}</span><b>${esc(m.nome)}</b><span>${m.especialidade && m.rqe ? esc(m.especialidade) : (/^Dra\b/i.test(m.nome) ? 'Médica' : 'Médico')} · CRM/${esc(m.uf)} ${esc(m.crm)}</span></a>`).join(''));
   put('#lista-estrutura', (D.estrutura || []).filter(e => e.foto).map(e => `<figure><img src="${esc(e.foto)}" alt="${esc(e.legenda || '')}" loading="lazy">${e.legenda ? `<figcaption>${esc(e.legenda)}</figcaption>` : ''}</figure>`).join(''));
   put('#lista-passos', (D.passos || []).filter(p => p.titulo).map((p, i) => `<li><span class="n">${String(i + 1).padStart(2, '0')}</span><div><h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p></div></li>`).join(''));
   const dep = (D.depoimentos || []).filter(d => d.texto);
@@ -383,7 +386,7 @@
   /* Animações (desligam se a pessoa pediu menos movimento no sistema) */
   if (!('IntersectionObserver' in window) || calmo) return;
   document.documentElement.classList.add('com-js');
-  ['.cab-secao', '.guia', '.area-cartao', '.grade-proc > *', '.jornada li', '.depo', '.estrutura-grade figure', '.outras-areas a', '.carrossel', '.filtros', '.duas-col > div', '.tiles .tile', '.contato-baixo > *'].forEach(sel => $$(sel).forEach((el, i) => { el.classList.add('surge'); el.style.setProperty('--atraso', `${Math.min(i % 6, 5) * 0.07}s`); }));
+  ['.cab-secao', '.guia', '.area-cartao', '.grade-proc > *', '.jornada li', '.depo', '.linha-tempo li', '.mvv-item', '.pessoa', '.estrutura-grade figure', '.outras-areas a', '.carrossel', '.filtros', '.duas-col > div', '.tiles .tile', '.contato-baixo > *'].forEach(sel => $$(sel).forEach((el, i) => { el.classList.add('surge'); el.style.setProperty('--atraso', `${Math.min(i % 6, 5) * 0.07}s`); }));
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.surge').forEach(el => io.observe(el));
   $$('.numeros b').forEach(b => {
