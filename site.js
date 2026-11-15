@@ -371,20 +371,26 @@
   if (calmo || !('IntersectionObserver' in window)) desenha.forEach(el => el.classList.add('visto'));
   else { const od = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); od.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' }); desenha.forEach(el => od.observe(el)); }
 
-  /* Cursor da clínica no computador: ponto caramelo que cresce sobre o que é clicável */
+  /* Cursor da clínica no computador: ponto escuro com borda branca (aparece em fundo claro e escuro)
+     e um anel caramelo que segue com leve atraso e cresce sobre o que é clicável */
   if (!previa && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const cur = document.createElement('div'); cur.className = 'cursor'; cur.setAttribute('aria-hidden', 'true'); document.body.appendChild(cur);
+    const cur = document.createElement('div'); cur.className = 'cursor'; cur.setAttribute('aria-hidden', 'true');
+    const anel = document.createElement('div'); anel.className = 'cursor-anel'; anel.setAttribute('aria-hidden', 'true');
+    document.body.append(anel, cur);
     document.documentElement.classList.add('com-cursor');
+    let x = -100, y = -100, ax = -100, ay = -100, rodando = false;
+    const segue = () => { ax += (x - ax) * (calmo ? 1 : .22); ay += (y - ay) * (calmo ? 1 : .22); anel.style.transform = `translate3d(${ax}px, ${ay}px, 0)`; rodando = Math.abs(x - ax) + Math.abs(y - ay) > .3; if (rodando) requestAnimationFrame(segue); };
     addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
-      cur.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      x = e.clientX; y = e.clientY;
+      cur.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      if (!rodando) { rodando = true; requestAnimationFrame(segue); }
       const t = e.target.closest?.('input, textarea, select, iframe, video');
-      cur.classList.toggle('esconde', !!t);
-      cur.classList.toggle('grande', !t && !!e.target.closest?.('a, button, summary, label, [role=tab], .trilho'));
-      cur.classList.add('ativo');
+      const clica = !t && !!e.target.closest?.('a, button, summary, label, [role=tab], .trilho');
+      [cur, anel].forEach(el => { el.classList.toggle('esconde', !!t); el.classList.toggle('grande', clica); el.classList.add('ativo'); });
     }, { passive: true });
-    document.addEventListener('pointerleave', () => cur.classList.remove('ativo'));
-    addEventListener('pointerdown', () => cur.classList.add('aperta')); addEventListener('pointerup', () => cur.classList.remove('aperta'));
+    document.addEventListener('pointerleave', () => [cur, anel].forEach(el => el.classList.remove('ativo')));
+    addEventListener('pointerdown', () => anel.classList.add('aperta')); addEventListener('pointerup', () => anel.classList.remove('aperta'));
   }
 
   /* Barra de progresso e voltar ao topo */
