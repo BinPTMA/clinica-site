@@ -69,6 +69,19 @@ const SUPA_EMAIL = 'fjnascimento2207@gmail.com';            // o e-mail do usuá
         const linhas = r.ok ? await r.json() : [];
         return linhas.length ? resposta(200, { ok: true }) : resposta(r.status === 401 ? 401 : 403, { erro: 'Sem permissão para salvar.' });
       }
+      // Gestão: agenda e pacientes direto nas tabelas (o Supabase confere se é editor)
+      const g = /^g\/(agenda|pacientes)(?:\/([\w-]+))?$/.exec(r0);
+      if (g) {
+        const tab = g[1] === 'agenda' ? 'clinica_agendamentos' : 'clinica_pacientes', h = { ...comLogin(), Prefer: 'return=representation' };
+        let r;
+        if (metodo === 'GET') r = await original(rest + tab + '?select=*&order=' + (g[1] === 'agenda' ? 'inicio.asc' : 'nome.asc') + (q.get('de') ? '&inicio=gte.' + encodeURIComponent(q.get('de')) : ''), { headers: comLogin() });
+        else if (metodo === 'POST' && !g[2]) r = await original(rest + tab, { method: 'POST', headers: h, body: JSON.stringify(g[1] === 'agenda' ? { ...corpo, origem: 'recepcao', consentimento: true } : corpo) });
+        else if (g[2] && (metodo === 'PATCH' || metodo === 'DELETE')) r = await original(rest + tab + '?id=eq.' + encodeURIComponent(g[2]), { method: metodo, headers: h, body: metodo === 'PATCH' ? JSON.stringify(corpo) : undefined });
+        else return resposta(405, { erro: 'Método não permitido.' });
+        const j = await r.json().catch(() => null);
+        if (!r.ok) return resposta(/duplicate|unique|23505/i.test(JSON.stringify(j)) ? 409 : r.status, { erro: /duplicate|unique|23505/i.test(JSON.stringify(j)) ? 'ocupado' : 'Não foi possível salvar.' });
+        return resposta(200, Array.isArray(j) && metodo !== 'GET' ? j[0] || { ok: true } : j ?? { ok: true });
+      }
       if (rota === 'agenda/lista') {
         const desde = new Date(Date.now() - 864e5).toISOString();
         const r = await original(rest + 'clinica_agendamentos?select=id,criado,inicio,medico,servico,nome,contato,status,token&inicio=gte.' + encodeURIComponent(desde) + '&order=inicio.asc', { headers: comLogin() });

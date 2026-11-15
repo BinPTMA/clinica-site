@@ -4,10 +4,10 @@
 // - recebe o formulário de contato e guarda em mensagens.json (vê e apaga no editar.html)
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const RAIZ = __dirname, PORTA = Number(process.env.PORT) || 8080, HOST = process.env.HOST || '127.0.0.1';
-const ARQ_SENHA = path.join(RAIZ, '.senha'), ARQ_MSG = path.join(RAIZ, 'mensagens.json'), ARQ_AGENDA = path.join(RAIZ, 'agenda.json'), ARQ_DADOS = path.join(RAIZ, 'dados.js');
+const ARQ_SENHA = path.join(RAIZ, '.senha'), ARQ_MSG = path.join(RAIZ, 'mensagens.json'), ARQ_AGENDA = path.join(RAIZ, 'agenda.json'), ARQ_PAC = path.join(RAIZ, 'pacientes.json'), ARQ_DADOS = path.join(RAIZ, 'dados.js');
 // A senha é criada no primeiro acesso ao editar.html (fica no arquivo .senha; apague o arquivo para criar outra).
 let SENHA = fs.existsSync(ARQ_SENHA) ? fs.readFileSync(ARQ_SENHA, 'utf8').trim() : '';
-const BLOQUEADOS = new Set(['.senha', 'mensagens.json', 'agenda.json', 'server.js', 'LEIA-ME.txt', 'CONFORMIDADE.md']);
+const BLOQUEADOS = new Set(['.senha', 'mensagens.json', 'agenda.json', 'pacientes.json', 'server.js', 'LEIA-ME.txt', 'CONFORMIDADE.md']);
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 const SEG = {
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'SAMEORIGIN',
@@ -15,6 +15,8 @@ const SEG = {
   'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https:; frame-ancestors 'self'; form-action 'self'; base-uri 'self'"
 };
 const lerAgenda = () => { try { return JSON.parse(fs.readFileSync(ARQ_AGENDA, 'utf8')); } catch { return []; } };
+const lerPac = () => { try { return JSON.parse(fs.readFileSync(ARQ_PAC, 'utf8')); } catch { return []; } };
+const gravaPac = l => fs.writeFileSync(ARQ_PAC, JSON.stringify(l, null, 1));
 const gravaAgenda = l => fs.writeFileSync(ARQ_AGENDA, JSON.stringify(l, null, 1));
 const lerMsgs = () => { try { return JSON.parse(fs.readFileSync(ARQ_MSG, 'utf8')); } catch { return []; } };
 const json = (res, cod, obj) => { res.writeHead(cod, { ...SEG, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
@@ -91,6 +93,34 @@ http.createServer(async (req, res) => {
         return json(res, 200, { caminho: arq });
       }
       if (url.pathname === '/api/entrar') return json(res, 200, { ok: true });
+      // Gestão (gestao.html): agenda e pacientes. Mesmas regras do CLINICA_GESTAO.sql.
+      const g = /^\/api\/g\/(agenda|pacientes)(?:\/([\w-]+))?$/.exec(url.pathname);
+      if (g) {
+        const ag = g[1] === 'agenda', ler = ag ? lerAgenda : lerPac, grava = ag ? gravaAgenda : gravaPac, l = ler();
+        const STS = ['pendente', 'confirmado', 'presenca', 'atendido', 'faltou', 'cancelado'];
+        const campos = ag ? { inicio: 400, medico: 80, servico: 120, nome: 80, contato: 120, status: 20, duracao: 0, paciente_id: 60, observacao: 500 } : { nome: 120, telefone: 40, email: 160, nascimento: 10, convenio: 80, observacao: 500 };
+        const limpo = d => Object.fromEntries(Object.entries(d).filter(([k]) => k in campos).map(([k, v]) => [k, k === 'duracao' ? Math.min(480, Math.max(5, Number(v) || 30)) : k === 'inicio' ? new Date(v).toISOString() : limpa(v, campos[k])]));
+        const conflito = (a, sem) => ag && a.status !== 'cancelado' && l.some(x => x.id !== sem && x.medico === a.medico && x.inicio === a.inicio && x.status !== 'cancelado');
+        if (req.method === 'GET') return json(res, 200, ag ? l : l.sort((a, b) => a.nome.localeCompare(b.nome)));
+        if (req.method === 'POST' && !g[2]) {
+          const d = limpo(await corpo(req, 4000));
+          const n = ag ? { id: crypto.randomUUID(), criado: new Date().toISOString(), status: 'confirmado', duracao: 30, servico: '', contato: '', observacao: '', paciente_id: null, ...d, origem: 'recepcao', token: crypto.randomUUID() } : { id: crypto.randomUUID(), criado: new Date().toISOString(), telefone: '', email: '', nascimento: null, convenio: '', observacao: '', ...d };
+          if (!n.nome || n.nome.length < 2 || (ag && (!n.medico || isNaN(Date.parse(n.inicio)) || !STS.includes(n.status)))) return json(res, 400, { erro: 'Preencha os campos.' });
+          if (conflito(n)) return json(res, 409, { erro: 'ocupado' });
+          grava([...l, n]); return json(res, 200, n);
+        }
+        const x = l.find(y => y.id === g[2]);
+        if (!x) return json(res, 404, { erro: 'Não encontrado.' });
+        if (req.method === 'PATCH') {
+          const d = limpo(await corpo(req, 4000));
+          if (d.status && !STS.includes(d.status)) return json(res, 400, { erro: 'Status inválido.' });
+          const n = { ...x, ...d };
+          if (conflito(n, x.id)) return json(res, 409, { erro: 'ocupado' });
+          Object.assign(x, n); grava(l); return json(res, 200, x);
+        }
+        if (req.method === 'DELETE' && !ag) { grava(l.filter(y => y.id !== x.id)); return json(res, 200, { ok: true }); }
+        return json(res, 405, { erro: 'Método não permitido.' });
+      }
       if (url.pathname === '/api/agenda/lista') return json(res, 200, lerAgenda().filter(a => Date.parse(a.inicio) > Date.now() - 864e5).sort((a, b) => a.inicio.localeCompare(b.inicio)));
       if (url.pathname === '/api/agenda/status' && req.method === 'POST') {
         const d = await corpo(req, 1000), l = lerAgenda(), a = l.find(x => x.id === d.id);
