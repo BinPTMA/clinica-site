@@ -948,3 +948,7 @@ main .secao.escuro { border-radius: 50% 50% 50% 50% / var(--curva) var(--curva) 
 @media (max-width: 900px) { .chat { left: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } .chat-abre span { display: none; } .chat-abre { width: 48px; padding: 0; justify-content: center; } }
 .cab-secao h1 { font: 400 clamp(40px, 5.6vw, 74px)/.98 var(--serif); letter-spacing: -.02em; margin-top: 12px; }
 .tour-palco { max-height: 72vh; width: 100%; }
+/* dúvidas rápidas: as sugestões nunca somem quando a conversa cresce (15/11) */
+.chat-msgs { min-height: 0; }
+.chat-topo, .chat-sug, .chat-form { flex: none; }
+.chat-sug { flex-wrap: wrap; overflow: visible; padding-top: 10px; border-top: 1px solid var(--linha); }
