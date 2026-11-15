@@ -805,3 +805,12 @@ main .secao.escuro { border-radius: 50% 50% 50% 50% / var(--curva) var(--curva) 
 .pessoa > span:last-child { font-size: 14px; color: var(--suave); }
 @media (hover: hover) { .pessoa:hover .pessoa-foto img { transform: scale(1.04); } }
 @media (max-width: 760px) { .equipe-resumo { grid-template-columns: 1fr 1fr; } }
+
+/* botão de idioma PT | EN (15/11) */
+.idioma { display: inline-flex; align-items: center; padding: 3px; gap: 2px; border: 1px solid var(--linha-forte); border-radius: 999px; background: transparent; cursor: pointer; font: 700 12px/1 var(--sans); letter-spacing: .06em; color: var(--suave); }
+.idioma span { padding: 7px 9px; border-radius: 999px; transition: background .2s, color .2s; }
+.idioma span.on { background: var(--tinta); color: #fff; }
+.idioma:hover { border-color: var(--tinta); }
+@media (max-width: 900px) { .topo .envolve { gap: 12px; } .idioma { margin-left: auto; } .abre-menu { margin-left: 0; } }
+
+.aviso-traducao { font-size: 14px; color: var(--suave); border-left: 2px solid var(--linha-forte); padding-left: 12px; }

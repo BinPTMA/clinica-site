@@ -1,7 +1,14 @@
 /* Monta o site a partir de dados.js. Tudo o que é da clínica muda em dados.js (ou pelo editar.html). */
 (() => {
   // Dentro do painel (index.html?previa) mostra o que está sendo editado, antes de salvar
-  const D = (() => { try { if (location.search.includes('previa') && parent !== window && parent.__PREVIA__) return parent.__PREVIA__; } catch {} return window.DADOS; })();
+  const BRUTO = (() => { try { if (location.search.includes('previa') && parent !== window && parent.__PREVIA__) return parent.__PREVIA__; } catch {} return window.DADOS; })();
+  // Idioma: PT (padrão) ou EN. Botão no topo; ?lang=en também funciona. Textos sem tradução ficam em português.
+  const idioma = (() => { if (location.search.includes('previa')) return 'pt'; const q = new URLSearchParams(location.search).get('lang'); try { if (q) localStorage.setItem('idioma', q); return (q || localStorage.getItem('idioma')) === 'en' ? 'en' : 'pt'; } catch { return q === 'en' ? 'en' : 'pt'; } })();
+  const EN = idioma === 'en' && window.INGLES ? window.INGLES : null;
+  const L = v => { if (!EN || typeof v !== 'string') return v; const t = v.trim(); if (!t) return v; if (EN[t]) return v.replace(t, EN[t]); for (const [r, f] of window.INGLES_PADROES || []) if (r.test(t)) return v.replace(t, t.replace(r, f)); return v; };
+  const traduz = o => Array.isArray(o) ? o.map(traduz) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, traduz(v)])) : L(o);
+  const D = EN ? traduz(BRUTO) : BRUTO;
+  document.documentElement.lang = EN ? 'en' : 'pt-BR';
   const C = D.clinica, T = D.textos || {};
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const previa = location.search.includes('previa');
@@ -23,7 +30,7 @@
   const fone = t => String(t ?? '').replace(/\D/g, '');
   const zapCom = msg => `https://wa.me/${fone(C.whatsapp)}?text=${encodeURIComponent(msg)}`;
   const zap = zapCom(D.agendamento.mensagemWhatsApp || 'Olá, gostaria de agendar uma consulta.');
-  const zapServico = t => D.agendamento.linkSistema || zapCom(`Olá, gostaria de agendar: ${t}.`);
+  const zapServico = t => D.agendamento.linkSistema || zapCom(EN ? `Hello, I'd like to book: ${t}.` : `Olá, gostaria de agendar: ${t}.`);
   const agendar = D.agendamento.linkSistema || zap;
   const zapLegivel = n => { const d = fone(n).replace(/^55/, ''); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d; };
   const serifUltima = t => { t = String(t || '').trim(); const i = t.lastIndexOf(' '); return i < 0 ? `<span class="serif">${esc(t)}</span>` : `${esc(t.slice(0, i + 1))}<span class="serif">${esc(t.slice(i + 1))}</span>`; };
@@ -41,11 +48,13 @@
   const nomeArquivo = location.pathname.split('/').pop() || 'index.html';
   const base = nomeArquivo === 'index.html' ? '' : 'index.html';
   const letra = esc(C.nome.replace(/^Cl[ií]nica\s+/i, '')[0] || 'C');
-  document.title = document.title.replace('{nome}', C.nome);
+  document.title = L(document.title).replace('{nome}', C.nome);
   // Áreas de serviço: cada uma tem a sua página (area.html?a=nome-da-area)
   const slug = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const AREAS = (D.areas || []).filter(a => a.nome), PROC = (D.procedimentos || []).filter(p => p.titulo);
-  const linkArea = a => `area.html?a=${slug(a.nome)}`;
+  // o endereço da página usa o nome em português, para o link ser o mesmo nos dois idiomas
+  AREAS.forEach(a => { a.id = slug(((BRUTO.areas || []).find((x, i) => D.areas[i] === a) || a).nome); });
+  const linkArea = a => `area.html?a=${a.id}`;
   const procDe = a => PROC.filter(p => slug(p.area) === slug(a.nome));
 
   /* Textos editáveis */
@@ -73,12 +82,13 @@
     const links = [[`${base}#areas`, 'Serviços'], ['clinica.html', 'A clínica'], ['equipe.html', 'Equipe'], ['duvidas.html', 'Convênios e dúvidas'], [`${base}#contato`, 'Contato']];
     topo.className = 'topo';
     topo.innerHTML = `<div class="envolve">
-      <a class="marca" href="index.html" aria-label="${esc(C.nome)}, página inicial"><i aria-hidden="true">${letra}</i>${esc(C.nome)}</a>
+      <a class="marca" href="index.html" aria-label="${esc(C.nome)}, ${EN ? 'home page' : 'página inicial'}"><i aria-hidden="true">${letra}</i>${esc(C.nome)}</a>
       <nav class="menu" id="menu" aria-label="Principal">${links.map(([h, t]) => `<a href="${h}"${h === nomeArquivo || (nomeArquivo === 'area.html' && t === 'Serviços') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+      <button type="button" class="idioma" aria-label="${EN ? 'Ver o site em português' : 'View the site in English'}" lang="${EN ? 'pt-BR' : 'en'}"><span${EN ? '' : ' class="on"'}>PT</span><span${EN ? ' class="on"' : ''}>EN</span></button>
       <a class="btn btn-escuro" href="${esc(agendar)}" target="_blank" rel="noopener">Agendar consulta</a>
       <button class="abre-menu" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span><span></span></button></div>`;
     const bt = $('.abre-menu', topo);
-    bt.onclick = () => { const a = topo.classList.toggle('aberto'); bt.setAttribute('aria-expanded', a); bt.setAttribute('aria-label', a ? 'Fechar menu' : 'Abrir menu'); };
+    bt.onclick = () => { const a = topo.classList.toggle('aberto'); bt.setAttribute('aria-expanded', a); bt.setAttribute('aria-label', L(a ? 'Fechar menu' : 'Abrir menu')); };
     $$('.menu a', topo).forEach(a => a.addEventListener('click', () => { topo.classList.remove('aberto'); bt.setAttribute('aria-expanded', 'false'); }));
     addEventListener('keydown', e => { if (e.key === 'Escape' && topo.classList.contains('aberto')) { bt.click(); bt.focus(); } });
     const marca = () => topo.classList.toggle('rolou', scrollY > 8);
@@ -148,14 +158,14 @@
   const ilustraDe = t => des(ILUSTRA.find(([r]) => r.test(t))[1]);
   const ehEstetica = a => /dermat|est[eé]t/i.test(a || '');
   const cartaoProc = (p, i, est) => `<article class="cartao-est">${ilustraDe(p.titulo + (est ? ' estética' : ''))}<span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p>${p.quemRealiza ? `<div class="quem">Quem realiza: <b>${esc(p.quemRealiza)}</b></div>` : ''}
-    <a class="agendar-link" href="${esc(zapServico(est ? `avaliação para ${p.titulo}` : p.titulo))}" target="_blank" rel="noopener">${est ? 'Agendar avaliação' : 'Agendar'} ${ic.seta}</a></article>`;
+    <a class="agendar-link" href="${esc(zapServico(est ? `${EN ? 'assessment for' : 'avaliação para'} ${p.titulo}` : p.titulo))}" target="_blank" rel="noopener">${est ? 'Agendar avaliação' : 'Agendar'} ${ic.seta}</a></article>`;
   put('#lista-areas', AREAS.map((a, i) => `<a class="area-cartao" href="${linkArea(a)}">
     <span class="area-foto">${a.foto ? `<img src="${esc(a.foto)}" alt="" loading="lazy">` : ''}</span>
     <span class="area-txt"><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(a.nome)}</b><span>${esc(a.resumo || '')}</span><span class="area-ver">Ver serviços ${ic.seta}</span></span></a>`).join(''));
   /* Página de uma área */
   const pa = $('#pagina-area');
   if (pa) {
-    const q = new URLSearchParams(location.search).get('a'), a = AREAS.find(x => slug(x.nome) === q) || AREAS[0];
+    const q = new URLSearchParams(location.search).get('a'), a = AREAS.find(x => x.id === q) || AREAS[0];
     if (a) {
       const est = ehEstetica(a.nome), fotos = [a.foto, a.foto2, a.foto3].filter(Boolean), lista = procDe(a);
       const pergs = D.perguntas.filter(p => p.area && slug(p.area) === slug(a.nome));
@@ -163,15 +173,15 @@
       pa.innerHTML = `<section class="area-topo"><div class="envolve">
         <a class="voltar" href="${base}#areas">${ic.esq} Todos os serviços</a>
         <div class="area-cab"><div><span class="rotulo">${esc(T.areasRotulo || 'Serviços')}</span><h1>${serifUltima(a.nome)}</h1></div>
-          <div><p>${esc(a.texto || a.resumo || '')}</p><div class="acoes"><a class="btn btn-escuro" href="${esc(zapServico(est ? `avaliação em ${a.nome}` : `consulta em ${a.nome}`))}" target="_blank" rel="noopener">Agendar ${est ? 'avaliação' : 'consulta'} ${ic.seta}</a></div></div></div>
+          <div><p>${esc(a.texto || a.resumo || '')}</p><div class="acoes"><a class="btn btn-escuro" href="${esc(zapServico(est ? `${EN ? 'assessment in' : 'avaliação em'} ${a.nome}` : `${EN ? 'appointment in' : 'consulta em'} ${a.nome}`))}" target="_blank" rel="noopener">Agendar ${est ? 'avaliação' : 'consulta'} ${ic.seta}</a></div></div></div>
         ${fotos.length ? `<div class="area-fotos n${fotos.length}">${fotos.map((f, i) => `<img src="${esc(f)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</div>` : ''}</div></section>
       <section class="secao escuro"><div class="envolve">
-        <div class="cab-secao"><div><span class="rotulo">O que fazemos</span><h2>${serifUltima(lista.length === 1 ? '1 serviço' : `${lista.length} serviços`)}</h2></div><p>Toque em agendar para falar com a recepção pelo WhatsApp. A mensagem já vai com o nome do serviço.</p></div>
+        <div class="cab-secao"><div><span class="rotulo">O que fazemos</span><h2>${serifUltima(EN ? (lista.length === 1 ? '1 service' : `${lista.length} services`) : (lista.length === 1 ? '1 serviço' : `${lista.length} serviços`))}</h2></div><p>Toque em agendar para falar com a recepção pelo WhatsApp. A mensagem já vai com o nome do serviço.</p></div>
         <div class="grade-proc">${lista.map((p, i) => cartaoProc(p, i, est)).join('')}</div>
         ${est ? `<p class="aviso">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>')}Os resultados variam de pessoa para pessoa. A indicação depende de avaliação médica individual. Nenhum procedimento é feito sem consulta de avaliação.</p>` : ''}
       </div></section>
-      ${pergs.length ? `<section class="secao"><div class="envolve duas-col"><div><span class="rotulo">Dúvidas</span><h2 class="h2">${serifUltima('Sobre ' + a.nome.toLowerCase())}</h2><p class="sub"><a href="duvidas.html">Ver todas as perguntas</a></p></div><div class="perguntas">${pergs.map(p => `<details><summary>${esc(p.pergunta)}</summary><p>${esc(p.resposta)}</p></details>`).join('')}</div></div></section>` : ''}
-      <section class="secao"><div class="envolve"><div class="cab-secao"><div><span class="rotulo">Outras áreas</span><h2>${serifUltima('Veja também')}</h2></div></div>
+      ${pergs.length ? `<section class="secao"><div class="envolve duas-col"><div><span class="rotulo">Dúvidas</span><h2 class="h2">${serifUltima((EN ? 'About ' : 'Sobre ') + a.nome.toLowerCase())}</h2><p class="sub"><a href="duvidas.html">Ver todas as perguntas</a></p></div><div class="perguntas">${pergs.map(p => `<details><summary>${esc(p.pergunta)}</summary><p>${esc(p.resposta)}</p></details>`).join('')}</div></div></section>` : ''}
+      <section class="secao"><div class="envolve"><div class="cab-secao"><div><span class="rotulo">Outras áreas</span><h2>${serifUltima(L('Veja também'))}</h2></div></div>
         <div class="outras-areas">${AREAS.filter(x => x !== a).map(x => `<a href="${linkArea(x)}">${x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy">` : ''}<span>${esc(x.nome)}</span>${ic.seta}</a>`).join('')}</div></div></section>`;
     }
   }
@@ -213,8 +223,8 @@
   // Contato em cartões: o cartão inteiro é clicável
   put('#tiles', [
     [zap, ic.msg, 'WhatsApp', zapLegivel(C.whatsapp), true],
-    [`tel:${fone(C.telefone)}`, ic.tel, 'Ligar', C.telefone],
-    [`mailto:${C.email}`, ic.mail, 'E-mail', C.email],
+    [`tel:${fone(C.telefone)}`, ic.tel, L('Ligar'), C.telefone],
+    [`mailto:${C.email}`, ic.mail, L('E-mail'), C.email],
     [C.linkMapa, ic.pino, 'Como chegar', `${C.endereco}, ${C.bairroCidade}`, true]
   ].map(([href, i, t, v, fora]) => `<a class="tile" href="${esc(href)}"${fora ? ' target="_blank" rel="noopener"' : ''}><span class="tile-ic">${i}</span><span class="tile-txt"><b>${esc(t)}</b><span>${esc(v)}</span></span><span class="tile-seta">${ic.seta}</span></a>`).join(''));
   put('#horarios-card', `<div class="hoje-status ${st.cls}"><i aria-hidden="true"></i>${esc(st.txt)}</div>${listaHorarios}`);
@@ -252,10 +262,10 @@
   const fe = $('#filtros-equipe'), cards = $$('#lista-equipe .medico');
   if (fe && cards.length > 2) {
     const areas = ['Todos', ...new Set(D.medicos.map(areaDe))];
-    fe.innerHTML = areas.map((a, i) => `<button type="button" aria-pressed="${i === 0}">${esc(a)}</button>`).join('');
+    fe.innerHTML = areas.map((a, i) => `<button type="button" aria-pressed="${i === 0}" data-a="${i ? esc(a) : ''}">${esc(L(a))}</button>`).join('');
     $$('button', fe).forEach(b => b.onclick = () => {
       $$('button', fe).forEach(x => x.setAttribute('aria-pressed', x === b));
-      cards.forEach(c => { const ok = b.textContent === 'Todos' || c.dataset.area === b.textContent; c.classList.toggle('some', !ok); c.classList.remove('entra'); if (ok) { void c.offsetWidth; c.classList.add('entra'); } });
+      cards.forEach(c => { const ok = !b.dataset.a || c.dataset.area === b.dataset.a; c.classList.toggle('some', !ok); c.classList.remove('entra'); if (ok) { void c.offsetWidth; c.classList.add('entra'); } });
       $('#lista-equipe').scrollTo({ left: 0 }); atualizaCarrossel($('#lista-equipe').closest('.carrossel'));
     });
   }
@@ -271,9 +281,9 @@
       gp.setAttribute('aria-labelledby', `gt-${i}`);
       gp.classList.toggle('area-est', ehEstetica(c.area)); gp.classList.toggle('area-cardio', !ehEstetica(c.area));
       gp.innerHTML = `<span class="rotulo">${esc(c.area)}</span><h3>${esc(c.opcao)}</h3><p>${esc(c.explica)}</p>
-        ${quem.length ? `<div><span class="rotulo" style="display:block;margin-bottom:10px">Quem atende</span><div class="quem-atende">${quem.map(m => `<a href="${$('#equipe') ? '' : 'equipe.html'}#equipe" data-area="${esc(c.area)}"><i aria-hidden="true">${m.foto ? `<img src="${esc(m.foto)}" alt="" loading="lazy" width="32" height="32">` : esc(iniciais(m.nome))}</i><span>${esc(m.nome)}<small>CRM/${esc(m.uf)} ${esc(m.crm)}</small></span></a>`).join('')}</div></div>` : ''}
-        <div class="acoes"><a class="btn btn-escuro" href="${esc(zapServico(c.agendar || c.opcao))}" target="_blank" rel="noopener">Agendar ${esc(c.agendar || c.opcao)} ${ic.seta}</a></div>`;
-      $$('[data-area]', gp).forEach(a => a.addEventListener('click', () => $$('#filtros-equipe button').find(b => b.textContent === a.dataset.area)?.click()));
+        ${quem.length ? `<div><span class="rotulo" style="display:block;margin-bottom:10px">${L('Quem atende')}</span><div class="quem-atende">${quem.map(m => `<a href="${$('#equipe') ? '' : 'equipe.html'}#equipe" data-area="${esc(c.area)}"><i aria-hidden="true">${m.foto ? `<img src="${esc(m.foto)}" alt="" loading="lazy" width="32" height="32">` : esc(iniciais(m.nome))}</i><span>${esc(m.nome)}<small>CRM/${esc(m.uf)} ${esc(m.crm)}</small></span></a>`).join('')}</div></div>` : ''}
+        <div class="acoes"><a class="btn btn-escuro" href="${esc(zapServico(c.agendar || c.opcao))}" target="_blank" rel="noopener">${L('Agendar')} ${esc(c.agendar || c.opcao)} ${ic.seta}</a></div>`;
+      $$('[data-area]', gp).forEach(a => a.addEventListener('click', () => $$('#filtros-equipe button').find(b => b.dataset.a === a.dataset.area)?.click()));
     };
     tabs.forEach((t, i) => t.onclick = () => mostra(i));
     go.addEventListener('keydown', e => { const i = tabs.indexOf(document.activeElement), n = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (i < 0 || !n) return; e.preventDefault(); const j = (i + n + tabs.length) % tabs.length; mostra(j); tabs[j].focus(); });
@@ -290,21 +300,21 @@
       ev.preventDefault();
       const v = Object.fromEntries(new FormData(f));
       const ok = [
-        erro('nome', v.nome.trim().length < 2 ? 'Escreva seu nome.' : ''),
-        erro('contato', /\S+@\S+\.\S+/.test(v.contato) || fone(v.contato).length >= 10 ? '' : 'Informe um telefone com DDD ou um e-mail.'),
-        erro('mensagem', v.mensagem.trim().length < 5 ? 'Escreva sua mensagem.' : v.mensagem.length > 1000 ? 'Use no máximo 1000 caracteres.' : ''),
-        erro('consentimento', v.consentimento ? '' : 'Marque para podermos responder.')
+        erro('nome', v.nome.trim().length < 2 ? L('Escreva seu nome.') : ''),
+        erro('contato', /\S+@\S+\.\S+/.test(v.contato) || fone(v.contato).length >= 10 ? '' : L('Informe um telefone com DDD ou um e-mail.')),
+        erro('mensagem', v.mensagem.trim().length < 5 ? L('Escreva sua mensagem.') : v.mensagem.length > 1000 ? L('Use no máximo 1000 caracteres.') : ''),
+        erro('consentimento', v.consentimento ? '' : L('Marque para podermos responder.'))
       ].every(Boolean);
       if (!ok) return f.querySelector('[aria-invalid="true"]').focus();
       const geral = $('#erro-geral'), bt = f.querySelector('button[type=submit]');
-      geral.textContent = ''; bt.disabled = true; bt.textContent = 'Enviando...';
+      geral.textContent = ''; bt.disabled = true; bt.textContent = L('Enviando...');
       try {
         const r = await fetch('api/contato', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...v, ms: Date.now() - inicio }) });
         if (!r.ok) throw new Error('falhou');
-        f.innerHTML = '<p class="ok" role="status">Mensagem enviada. A recepção responde em horário de atendimento.</p>';
+        f.innerHTML = `<p class="ok" role="status">${L('Mensagem enviada. A recepção responde em horário de atendimento.')}</p>`;
       } catch {
-        geral.innerHTML = `Não foi possível enviar agora. Fale com a recepção pelo <a href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp</a> ou pelo telefone ${esc(C.telefone)}.`;
-        bt.disabled = false; bt.textContent = 'Enviar mensagem';
+        geral.innerHTML = `${L('Não foi possível enviar agora. Fale com a recepção pelo')} <a href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp</a> ${L('ou pelo telefone')} ${esc(C.telefone)}.`;
+        bt.disabled = false; bt.textContent = L('Enviar mensagem');
       }
     };
   }
@@ -318,8 +328,8 @@
     if ($('.cookies')) return;
     const b = document.createElement('div');
     b.className = 'cookies'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Preferências de cookies');
-    b.innerHTML = `<p>Usamos cookies necessários para o site funcionar. Com sua permissão, também usamos estatísticas de visita, sem identificar você. <a href="cookies.html">Saiba mais</a></p>
-      <div class="acoes"><button class="btn btn-linha" data-c="recusado">Recusar</button><a class="btn btn-linha" href="cookies.html">Configurar</a><button class="btn btn-linha" data-c="aceito">Aceitar</button></div>`;
+    b.innerHTML = `<p>${L('Usamos cookies necessários para o site funcionar. Com sua permissão, também usamos estatísticas de visita, sem identificar você.')} <a href="cookies.html">${L('Saiba mais')}</a></p>
+      <div class="acoes"><button class="btn btn-linha" data-c="recusado">${L('Recusar')}</button><a class="btn btn-linha" href="cookies.html">${L('Configurar')}</a><button class="btn btn-linha" data-c="aceito">${L('Aceitar')}</button></div>`;
     $$('[data-c]', b).forEach(x => x.onclick = () => { gravar(x.dataset.c); if (x.dataset.c === 'aceito') carrega(); b.remove(); });
     document.body.appendChild(b);
   };
@@ -339,7 +349,7 @@
       ['contato', `${base}#contato`, 'Contato', i2('<path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/>')]
     ];
     bm.innerHTML = itens.map(([id, href, t, i]) => id === 'agendar'
-      ? `<a class="bm-agendar" href="${esc(href)}" target="_blank" rel="noopener" aria-label="Agendar consulta pelo WhatsApp"><span>${i}</span></a>`
+      ? `<a class="bm-agendar" href="${esc(href)}" target="_blank" rel="noopener" aria-label="${L('Agendar consulta pelo WhatsApp')}"><span>${i}</span></a>`
       : `<a href="${href}" data-bm="${id}">${i}<span>${t}</span></a>`).join('');
     const alvos = itens.map(([id]) => id === 'abertura' ? $('.abertura') : $('#' + id)).filter(Boolean);
     const daPagina = { 'clinica.html': 'clinica', 'equipe.html': 'clinica', 'area.html': 'areas', 'duvidas.html': 'clinica' }[nomeArquivo];
@@ -384,6 +394,15 @@
   topoBt?.addEventListener('click', () => { scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' }); $('.marca')?.focus({ preventScroll: true }); });
 
   /* Animações (desligam se a pessoa pediu menos movimento no sistema) */
+  /* Idioma: traduz o que é fixo no HTML e nos modelos acima; troca de idioma pelo botão */
+  $$('[data-idioma]').forEach(el => { el.hidden = el.dataset.idioma !== idioma; });
+  if (EN) {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('script, style, [data-idioma="en"]') ? 2 : 1 });
+    for (let n; (n = w.nextNode());) { const t = L(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
+    $$('[aria-label], [placeholder], [alt], meta[name=description]').forEach(el => ['aria-label', 'placeholder', 'alt', 'content'].forEach(a => { const v = el.getAttribute(a); if (v) el.setAttribute(a, L(v)); }));
+  }
+  $$('.idioma').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('idioma', EN ? 'pt' : 'en'); } catch {} const u = new URL(location.href); u.searchParams.delete('lang'); if (!EN) u.searchParams.set('lang', 'en'); location.href = u; }));
+
   if (!('IntersectionObserver' in window) || calmo) return;
   document.documentElement.classList.add('com-js');
   ['.cab-secao', '.guia', '.area-cartao', '.grade-proc > *', '.jornada li', '.depo', '.linha-tempo li', '.mvv-item', '.pessoa', '.estrutura-grade figure', '.outras-areas a', '.carrossel', '.filtros', '.duas-col > div', '.tiles .tile', '.contato-baixo > *'].forEach(sel => $$(sel).forEach((el, i) => { el.classList.add('surge'); el.style.setProperty('--atraso', `${Math.min(i % 6, 5) * 0.07}s`); }));
