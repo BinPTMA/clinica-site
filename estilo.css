@@ -761,3 +761,10 @@ main .secao.escuro { border-radius: 50% 50% 50% 50% / var(--curva) var(--curva) 
 .outras-areas img { width: 64px; height: 64px; object-fit: cover; border-radius: calc(var(--raio) - 4px); }
 .outras-areas svg { width: 18px; height: 18px; color: var(--destaque); }
 @media (max-width: 760px) { .area-cab { grid-template-columns: 1fr; } .area-fotos { grid-template-columns: 1fr 1fr; grid-template-rows: clamp(200px, 56vw, 320px) clamp(120px, 34vw, 200px); } .area-fotos img:first-child { grid-row: auto; grid-column: 1 / -1; } .area-fotos.n2 img:last-child { grid-row: auto; grid-column: 1 / -1; } }
+
+/* celular: a foto do topo aparece inteira e o quadro de horários fica embaixo dela (15/11) */
+@media (max-width: 700px) {
+  .painel-foto.com-foto { display: flex; flex-direction: column; min-height: 0; aspect-ratio: auto; overflow: visible; background: none; border-radius: 0; }
+  .painel-foto.com-foto > img, .painel-foto.com-foto > video { position: relative; inset: auto; height: auto; aspect-ratio: 4 / 5; border-radius: calc(var(--raio) + 6px); }
+  .painel-foto.com-foto .hoje { position: relative; left: auto; right: auto; bottom: auto; margin: -56px 12px 0; }
+}
