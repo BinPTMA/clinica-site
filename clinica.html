@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A clínica · {nome}</title>
+<meta name="description" content="Conheça a equipe, a estrutura e como funciona o atendimento.">
+<meta name="theme-color" content="#f1f2f2">
+<link rel="preload" href="fontes/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121314'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="dados.js"></script>
+<script src="supabase.js"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="progresso" aria-hidden="true"><i id="progresso"></i></div>
+<header id="topo"></header>
+
+<main id="conteudo">
+  <section class="secao" id="sobre" aria-labelledby="t-sobre">
+    <div class="envolve"><div class="sobre">
+      <div class="sobre-foto" data-foto="fotoSobre"></div>
+      <div>
+        <span class="rotulo" data-t="sobreRotulo"></span>
+        <h1 class="h2" id="t-sobre" data-t="sobreTitulo" data-serif></h1>
+        <p class="sub" data-t="sobreTexto"></p>
+        
+      </div>
+    </div>
+    </div>
+  </section>
+  <section class="secao" id="equipe" aria-labelledby="t-equipe">
+    <div class="envolve">
+      <div class="banner-equipe" id="banner-equipe" hidden></div>
+      <div class="cab-secao">
+        <div><span class="rotulo" data-t="equipeRotulo"></span><h2 id="t-equipe" data-t="equipeTitulo" data-serif></h2></div>
+        <p data-t="equipeTexto"></p>
+      </div>
+      <div class="filtros" id="filtros-equipe" role="group" aria-label="Filtrar equipe por área"></div>
+      <div class="carrossel"><div class="trilho equipe" id="lista-equipe" tabindex="0" aria-label="Equipe"></div></div>
+      <div class="outros" id="lista-outros"></div>
+    </div>
+  </section>
+  <section class="secao" id="estrutura" aria-labelledby="t-estrutura">
+    <div class="envolve">
+      <div class="cab-secao">
+        <div><span class="rotulo" data-t="estruturaRotulo"></span><h2 id="t-estrutura" data-t="estruturaTitulo" data-serif></h2></div>
+        <p data-t="estruturaTexto"></p>
+      </div>
+      <div class="estrutura-grade" id="lista-estrutura"></div>
+    </div>
+  </section>
+  <section class="secao" id="como-funciona" aria-labelledby="t-passos">
+    <div class="envolve"><div class="passos-env">
+      <div class="passos-foto" data-foto="fotoPassos"></div>
+      <div>
+        <span class="rotulo" data-t="passosRotulo"></span>
+        <h2 class="h2" id="t-passos" data-t="passosTitulo" data-serif></h2>
+        <ol class="jornada" id="lista-passos"></ol>
+      </div>
+    </div>
+    </div>
+  </section>
+  <section class="secao" id="galeria" aria-labelledby="t-galeria" hidden>
+    <div class="envolve">
+      <div class="cab-secao">
+        <div><span class="rotulo" data-t="galeriaRotulo"></span><h2 id="t-galeria" data-t="galeriaTitulo" data-serif></h2></div>
+        <p data-t="galeriaTexto"></p>
+      </div>
+      <div class="editorial" id="lista-galeria"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="rodape"></footer>
+<nav class="barra-movel" id="barra-movel" aria-label="Atalhos"></nav>
+<button class="ao-topo" id="ao-topo" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<script src="site.js"></script>
+</body>
+</html>

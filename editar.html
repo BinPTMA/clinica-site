@@ -239,10 +239,15 @@ const C = {
   videoRecepcao: ['Vídeo da recepção (opcional)', 'Link de um vídeo .mp4 curto, sem som. Se preencher, aparece no lugar da foto do topo.', 'largo'], legenda: ['Legenda', 'Descreve a foto (lida por quem usa leitor de tela).', 'largo'],
   bannerRotulo: ['Faixa da equipe: rótulo'], bannerTitulo: ['Faixa da equipe: frase', 'A última palavra sai em itálico.', 'largo'],
   galeriaRotulo: ['Galeria: rótulo'], galeriaTitulo: ['Galeria: título', 'A última palavra sai em itálico.'], galeriaTexto: ['Galeria: texto', '', 'longo'],
+  resumo: ['Resumo', 'Aparece no cartão da página inicial.', 'largo'], foto2: ['Foto 2', '', 'foto', 'deitada · 1600 × 1200 px'], foto3: ['Foto 3 (opcional)', '', 'foto', 'deitada · 1600 × 1200 px'],
+  'areas.nome': ['Nome da área', 'Os procedimentos e perguntas usam este nome no campo Área.'], 'areas.foto': ['Foto principal', '', 'foto', '4:3 · 1600 × 1200 px'], 'areas.texto': ['Texto da página da área', '', 'longo'],
+  'procedimentos.area': ['Área', 'Escreva o nome da área igual ao da lista de áreas.'], 'perguntas.area': ['Área (opcional)', 'Se preencher com o nome de uma área, a pergunta também aparece na página dela.'],
+  'depoimentos.texto': ['Depoimento', 'Só depoimento real, com autorização, falando do atendimento. Nada de resultado (CFM).', 'longo'], 'depoimentos.nome': ['Quem disse', 'Ex.: M. S., paciente'], 'depoimentos.foto': ['Foto (opcional)', '', 'foto', 'quadrada · 600 × 600 px'],
+  fotoSobre: ['Foto do "Sobre"', '', 'foto', '4:5 em pé · 1200 × 1500 px'], fotoPassos: ['Foto do "Como funciona"', '', 'foto', '4:3 · 1600 × 1200 px'], fotoCta: ['Foto da chamada final (computador)', '', 'foto', 'larga · 2400 × 1000 px'], fotoCtaCelular: ['Foto da chamada final (celular)', '', 'foto', 'em pé · 1300 × 1600 px'],
   rotuloTopo: ['Linha acima da frase principal', 'Ex.: Cirurgia cardiovascular · Estética · Jardins, São Paulo/SP', 'largo'], abaClinica: ['Nome da aba 1'], abaEstetica: ['Nome da aba 2']
 };
-const rotuloAuto = k => { const m = k.match(/^(comecar|servicos|equipe|convenios|duvidas|contato)(Rotulo|Titulo|Texto)$/); if (!m) return null;
-  const s = { comecar: 'Por onde começar', servicos: 'Serviços', equipe: 'Equipe', convenios: 'Convênios', duvidas: 'Dúvidas', contato: 'Contato' }[m[1]];
+const rotuloAuto = k => { const m = k.match(/^(comecar|areas|equipe|convenios|duvidas|contato|sobre|estrutura|passos|depoimentos|cta)(Rotulo|Titulo|Texto)$/); if (!m) return null;
+  const s = { comecar: 'Por onde começar', areas: 'Serviços (página inicial)', equipe: 'Equipe', convenios: 'Convênios', duvidas: 'Dúvidas', contato: 'Contato', sobre: 'Sobre', estrutura: 'Estrutura', passos: 'Como funciona', depoimentos: 'Depoimentos', cta: 'Chamada final' }[m[1]];
   return [`${s}: ${{ Rotulo: 'rótulo', Titulo: 'título', Texto: 'texto' }[m[2]]}`, m[2] === 'Titulo' ? 'A última palavra sai em itálico.' : '', m[2] === 'Texto' ? 'longo' : ''];
 };
 const cfg = (k, p = '') => C[p.replace(/\.\d+\./, '.')] || C[k] || rotuloAuto(k) || [k];
@@ -255,8 +260,8 @@ const PAGS = [
   { id: 'textos', t: 'Topo e textos', d: 'Números do topo e os títulos e textos de cada seção.', blocos: [['Números do topo', 'numeros', 'lista'], ['Textos das seções', 'textos', null]] },
   { id: 'horarios', t: 'Horários', d: 'Quando a clínica atende e como o paciente agenda.', blocos: [['Horários de atendimento', 'horarios', 'lista'], ['Agendamento', 'agendamento', null]] },
   { id: 'medicos', t: 'Equipe', d: 'Médicos e outros profissionais. Especialidade só aparece com RQE.', blocos: [['Médicos', 'medicos', 'lista'], ['Outros profissionais', 'outrosProfissionais', 'lista', 'Nutricionista, enfermeiro, fisioterapeuta... sempre com o conselho.']] },
-  { id: 'servicos', t: 'Serviços', d: 'Aba 1 do site (Cardiovascular).', blocos: [['Serviços cardiovasculares', 'servicos', 'lista']] },
-  { id: 'estetica', t: 'Estética', d: 'Aba "Estética". O aviso de que os resultados variam é fixo (CFM).', blocos: [['Procedimentos estéticos', 'estetica', 'lista']] },
+  { id: 'servicos', t: 'Áreas de serviço', d: 'Cada área tem a sua página no site. Áreas de estética mostram o aviso fixo de que os resultados variam (CFM).', blocos: [['Áreas', 'areas', 'lista', 'A ordem aqui é a ordem dos cartões na página inicial.'], ['Procedimentos', 'procedimentos', 'lista', 'Cada procedimento aparece na página da área escrita no campo Área.']] },
+  { id: 'apresenta', t: 'A clínica', d: 'Página "A clínica" e partes da página inicial: sobre, estrutura, como funciona, depoimentos e chamada final.', blocos: [['Fotos', 'clinica', ['fotoSobre', 'fotoPassos', 'fotoCta', 'fotoCtaCelular']], ['Estrutura', 'estrutura', 'lista'], ['Como funciona', 'passos', 'lista'], ['Depoimentos', 'depoimentos', 'lista', 'Só depoimentos reais, com autorização do paciente, sobre o atendimento. Sem antes e depois e sem prometer resultado (CFM). Se a lista ficar vazia, a seção some.']] },
   { id: 'galeria', t: 'Galeria', d: 'Fotos do espaço na grade de revista. A 1ª fica alta, a 2ª larga.', blocos: [['Fotos do espaço', 'galeria', 'lista']] },
   { id: 'guia', t: 'Por onde começar', d: 'As opções do bloco "O que você procura?".', blocos: [['Opções', 'caminhos', 'lista']] },
   { id: 'convenios', t: 'Convênios e dúvidas', d: 'Planos aceitos e perguntas frequentes.', blocos: [['Convênios', 'convenios', 'tags'], ['Perguntas frequentes', 'perguntas', 'lista']] },
@@ -264,9 +269,9 @@ const PAGS = [
   { id: 'privacidade', t: 'Privacidade', d: 'Dados usados nas páginas de privacidade e cookies (LGPD).', blocos: [['LGPD', 'privacidade', null], ['Estatística de visitas', 'analytics', null]] },
   { id: 'msgs', t: 'Mensagens', d: 'O que chegou pelo formulário. Apagadas sozinhas depois de 12 meses (LGPD).' }
 ];
-const ICONE_PAG = { geral: 'geral', clinica: 'clinica', textos: 'textos', horarios: 'horarios', medicos: 'medicos', servicos: 'servicos', estetica: 'estetica', guia: 'guia', convenios: 'convenios', privacidade: 'privacidade', msgs: 'msgs' };
-const tituloItem = (k, it) => ({ medicos: [it.nome, it.especialidade && it.rqe ? `${it.especialidade} · RQE ${it.rqe}` : `CRM/${it.uf || '?'} ${it.crm || '?'}`], outrosProfissionais: [it.nome, `${it.profissao || ''} ${it.conselho || ''}`], numeros: [it.valor, it.rotulo], horarios: [it.dias, `${it.abre} às ${it.fecha}`], servicos: [it.titulo, it.texto], estetica: [it.titulo, it.quemRealiza], caminhos: [it.opcao, it.area], perguntas: [it.pergunta, it.resposta] }[k] || [Object.values(it)[0], '']);
-const ADD = { medicos: 'Adicionar médico', outrosProfissionais: 'Adicionar profissional', numeros: 'Adicionar número', horarios: 'Adicionar horário', servicos: 'Adicionar serviço', estetica: 'Adicionar procedimento', caminhos: 'Adicionar opção', perguntas: 'Adicionar pergunta', galeria: 'Adicionar foto' };
+const ICONE_PAG = { geral: 'geral', clinica: 'clinica', textos: 'textos', horarios: 'horarios', medicos: 'medicos', servicos: 'servicos', apresenta: 'estetica', galeria: 'foto', guia: 'guia', convenios: 'convenios', privacidade: 'privacidade', msgs: 'msgs' };
+const tituloItem = (k, it) => ({ medicos: [it.nome, it.especialidade && it.rqe ? `${it.especialidade} · RQE ${it.rqe}` : `CRM/${it.uf || '?'} ${it.crm || '?'}`], outrosProfissionais: [it.nome, `${it.profissao || ''} ${it.conselho || ''}`], numeros: [it.valor, it.rotulo], horarios: [it.dias, `${it.abre} às ${it.fecha}`], areas: [it.nome, it.resumo], procedimentos: [it.titulo, it.area], estrutura: [it.legenda, ''], passos: [it.titulo, it.texto], depoimentos: [it.nome, it.texto], caminhos: [it.opcao, it.area], perguntas: [it.pergunta, it.resposta] }[k] || [Object.values(it)[0], '']);
+const ADD = { medicos: 'Adicionar médico', outrosProfissionais: 'Adicionar profissional', numeros: 'Adicionar número', horarios: 'Adicionar horário', areas: 'Adicionar área', procedimentos: 'Adicionar procedimento', estrutura: 'Adicionar foto', passos: 'Adicionar passo', depoimentos: 'Adicionar depoimento', caminhos: 'Adicionar opção', perguntas: 'Adicionar pergunta', galeria: 'Adicionar foto' };
 
 const pega = p => p.split('.').reduce((o, k) => o?.[k], W);
 const poe = (p, v) => { const ks = p.split('.'), u = ks.pop(); ks.reduce((o, k) => o[k], W)[u] = v; };
@@ -280,7 +285,7 @@ function campo(p, k, v) {
   if (tipo === 'foto') { const quadrado = k === 'foto';
     return `<div class="campo largo"><span>${esc(rot)}</span><div class="foto-campo"><div class="quadro" style="aspect-ratio:${quadrado ? '1/1' : '4/5'}">${v ? `<img src="${esc(v)}" alt="">` : 'sem foto'}</div>
       <div class="bts"><label class="bt-claro">${IC.foto}${v ? 'Trocar foto' : 'Enviar foto'}<input type="file" accept="image/*" data-foto="${p}" hidden></label>${v ? `<button type="button" class="bt-claro" data-tirafoto="${p}">${IC.lixo}Tirar</button>` : ''}<span class="medida">Corte ideal: ${esc(medida)}</span></div></div></div>`; }
-  if (tipo === 'tema') { const T = [['marfim', 'Marfim', 'Marfim, caramelo e sálvia', ['#f6f1e7', '#a77d5c', '#5e7a5c', '#3a2e26']], ['pedra', 'Pedra e grafite', 'O visual cinza original', ['#f1f2f2', '#b9bcbe', '#5c6064', '#121314']]];
+  if (tipo === 'tema') { const T = [['marfim', 'Marfim', 'Marfim, marrom e branco', ['#f6f1e7', '#c9a882', '#a67c52', '#5c4033']], ['pedra', 'Pedra e grafite', 'O visual cinza original', ['#f1f2f2', '#b9bcbe', '#5c6064', '#121314']]];
     return `<div class="campo largo"><span>${esc(rot)}</span><div class="temas">${T.map(([id, n, d, cs]) => `<button type="button" class="tema-op" data-tema-p="${p}" data-v="${id}" aria-pressed="${(v || 'marfim') === id}"><span class="amostra">${cs.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>`; }
   if (tipo === 'dias') { const sel = String(v).split(',').filter(Boolean).map(Number);
     return `<div class="campo largo"><span>${esc(rot)}</span><div class="dias" data-dias="${p}">${DIAS.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${sel.includes(i)}" aria-label="${DIAS_NOME[i]}">${d}</button>`).join('')}</div></div>`; }
@@ -322,7 +327,8 @@ function conferencia() {
     [!proib.length, proib.length ? `Palavras proibidas pelo CFM: ${proib.join(', ')}` : 'Sem promessa de resultado, superlativo ou promoção', 'textos'],
     [W.privacidade.encarregadoNome && !/PREENCHER/i.test(W.privacidade.encarregadoNome), 'Encarregado de dados (DPO) nomeado (LGPD)', 'privacidade'],
     [!!W.clinica.fotoRecepcao, 'Foto da recepção', 'clinica'],
-    [W.estetica.every(e => e.quemRealiza), 'Todo procedimento estético diz quem realiza', 'estetica']
+    [(W.procedimentos || []).filter(e => /est[eé]t/i.test(e.area)).every(e => e.quemRealiza), 'Todo procedimento estético diz quem realiza', 'servicos'],
+    [(W.procedimentos || []).every(e => (W.areas || []).some(a => a.nome.trim().toLowerCase() === String(e.area).trim().toLowerCase())), 'Todo procedimento está numa área que existe', 'servicos']
   ];
 }
 
@@ -330,7 +336,7 @@ function conferencia() {
 let pag = (location.hash.slice(1) && PAGS.some(p => p.id === location.hash.slice(1))) ? location.hash.slice(1) : 'geral', mensagens = [];
 function menu() {
   const falta = conferencia().filter(c => !c[0]).length;
-  const qtd = { geral: falta ? [falta, 'alerta'] : null, medicos: [W.medicos.length], servicos: [W.servicos.length], estetica: [W.estetica.length], guia: [(W.caminhos || []).length], convenios: [W.convenios.length], msgs: mensagens.length ? [mensagens.length, 'alerta'] : null };
+  const qtd = { geral: falta ? [falta, 'alerta'] : null, medicos: [W.medicos.length], servicos: [(W.areas || []).length], guia: [(W.caminhos || []).length], convenios: [W.convenios.length], msgs: mensagens.length ? [mensagens.length, 'alerta'] : null };
   $('#lado').innerHTML = PAGS.map(p => p.grupo ? `<h6>${p.grupo}</h6>` : `<button type="button" data-pag="${p.id}" ${p.id === pag ? 'aria-current="page"' : ''}>${IC[ICONE_PAG[p.id]]}${esc(p.t)}${qtd[p.id] ? `<span class="qtd ${qtd[p.id][1] || ''}">${qtd[p.id][0]}</span>` : ''}</button>`).join('');
   $('#nome-top').textContent = W.clinica.nome; $('#letra').textContent = (W.clinica.nome.replace(/^Cl[ií]nica\s+/i, '')[0] || 'C');
 }
@@ -339,7 +345,7 @@ function desenha() {
   let html = `<div class="cab-pag"><div><h1>${esc(p.t)}</h1><p>${esc(p.d)}</p></div></div>`;
   if (pag === 'geral') {
     const cf = conferencia();
-    html += `<div class="cards-v">${[['medicos', W.medicos.length, 'médicos'], ['servicos', W.servicos.length, 'serviços'], ['estetica', W.estetica.length, 'procedimentos estéticos'], ['convenios', W.convenios.length, 'convênios'], ['msgs', mensagens.length, 'mensagens']].map(([id, n, t]) => `<button type="button" class="card-v" data-pag="${id}"><b>${n}</b><span>${t}</span></button>`).join('')}</div>
+    html += `<div class="cards-v">${[['medicos', W.medicos.length, 'médicos'], ['servicos', (W.areas || []).length, 'áreas'], ['servicos', (W.procedimentos || []).length, 'procedimentos'], ['convenios', W.convenios.length, 'convênios'], ['msgs', mensagens.length, 'mensagens']].map(([id, n, t]) => `<button type="button" class="card-v" data-pag="${id}"><b>${n}</b><span>${t}</span></button>`).join('')}</div>
       <section class="grupo"><h2>Antes de publicar</h2><p class="ajuda-g">${cf.filter(c => !c[0]).length ? 'Itens que ainda faltam para o site ficar dentro das regras do CFM e da LGPD.' : 'Tudo certo. Ainda assim, peça a revisão de um advogado antes de publicar.'}</p>
       <ul class="checklist">${cf.map(([ok, t, ir]) => `<li class="${ok ? 'feito' : 'pend'}"><span class="st">${ok ? IC.ok : IC.alerta}</span><span>${esc(t)}</span>${ok ? '' : `<button type="button" data-pag="${ir}">Resolver</button>`}</li>`).join('')}</ul></section>
       <section class="grupo"><h2>Últimas mensagens</h2><div style="height:12px"></div>${mensagens.length ? `<div class="itens">${mensagens.slice(0, 3).map(cartaoMsg).join('')}</div><button type="button" class="bt-claro" data-pag="msgs" style="margin-top:12px">Ver todas</button>` : '<div class="vazio-e">Nenhuma mensagem ainda.</div>'}</section>`;

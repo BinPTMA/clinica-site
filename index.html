@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{nome} · Cirurgia cardiovascular e estética</title>
-<meta name="description" content="Cirurgia cardiovascular, cardiologia e procedimentos estéticos com avaliação médica individual, nos Jardins, São Paulo.">
+<title>{nome} · Cirurgia cardiovascular, cardiologia e estética</title>
+<meta name="description" content="Cirurgia cardiovascular, cardiologia, estética e saúde integrativa com avaliação médica individual, nos Jardins, São Paulo.">
 <meta name="theme-color" content="#f1f2f2">
 <link rel="preload" href="fontes/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
@@ -27,7 +27,7 @@
         <div class="acoes">
           <a class="btn btn-escuro" data-agendar href="#contato" target="_blank" rel="noopener">Agendar consulta
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn btn-linha" href="#servicos">Ver serviços</a>
+          <a class="btn btn-linha" href="#areas">Ver serviços</a>
         </div>
         <div class="numeros" id="numeros"></div>
       </div>
@@ -52,66 +52,45 @@
       </div>
     </div>
   </section>
-
-  <section class="secao escuro" id="servicos" aria-labelledby="t-servicos">
-    <span id="estetica" class="ancora"></span>
+  <section class="secao escuro" id="areas" aria-labelledby="t-areas">
     <div class="envolve">
       <div class="cab-secao">
-        <div><span class="rotulo" data-t="servicosRotulo"></span><h2 id="t-servicos" data-t="servicosTitulo" data-serif></h2></div>
-        <p data-t="servicosTexto"></p>
+        <div><span class="rotulo" data-t="areasRotulo"></span><h2 id="t-areas" data-t="areasTitulo" data-serif></h2></div>
+        <p data-t="areasTexto"></p>
       </div>
-      <div class="abas" role="tablist" aria-label="Tipo de atendimento">
-        <button role="tab" id="aba-clinica" aria-controls="pn-clinica" aria-selected="true" data-t="abaClinica"></button>
-        <button role="tab" id="aba-estetica" aria-controls="pn-estetica" aria-selected="false" tabindex="-1" data-t="abaEstetica"></button>
-      </div>
-      <div id="pn-clinica" role="tabpanel" aria-labelledby="aba-clinica" class="carrossel"><div class="trilho" id="lista-servicos" tabindex="0" aria-label="Atendimentos cardiovasculares"></div></div>
-      <div id="pn-estetica" role="tabpanel" aria-labelledby="aba-estetica" class="carrossel" hidden>
-        <div class="trilho" id="lista-estetica" tabindex="0" aria-label="Procedimentos estéticos"></div>
-        <p class="aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
-          Os resultados variam de pessoa para pessoa. A indicação depende de avaliação médica individual. Nenhum procedimento é feito sem consulta de avaliação.</p>
-      </div>
+      <div class="grade-areas" id="lista-areas"></div>
     </div>
   </section>
-
-  <section class="secao" id="equipe" aria-labelledby="t-equipe">
-    <div class="envolve">
-      <div class="banner-equipe" id="banner-equipe" hidden></div>
-      <div class="cab-secao">
-        <div><span class="rotulo" data-t="equipeRotulo"></span><h2 id="t-equipe" data-t="equipeTitulo" data-serif></h2></div>
-        <p data-t="equipeTexto"></p>
-      </div>
-      <div class="filtros" id="filtros-equipe" role="group" aria-label="Filtrar equipe por área"></div>
-      <div class="carrossel"><div class="trilho equipe" id="lista-equipe" tabindex="0" aria-label="Equipe"></div></div>
-      <div class="outros" id="lista-outros"></div>
-    </div>
-  </section>
-
-  <section class="secao" id="galeria" aria-labelledby="t-galeria" hidden>
-    <div class="envolve">
-      <div class="cab-secao">
-        <div><span class="rotulo" data-t="galeriaRotulo"></span><h2 id="t-galeria" data-t="galeriaTitulo" data-serif></h2></div>
-        <p data-t="galeriaTexto"></p>
-      </div>
-      <div class="editorial" id="lista-galeria"></div>
-    </div>
-  </section>
-
-  <section class="secao" id="convenios" aria-labelledby="t-duvidas">
-    <div class="envolve duas-col">
+  <section class="secao" id="sobre" aria-labelledby="t-sobre">
+    <div class="envolve"><div class="sobre">
+      <div class="sobre-foto" data-foto="fotoSobre"></div>
       <div>
-        <span class="rotulo" data-t="conveniosRotulo"></span>
-        <h2 class="h2" data-t="conveniosTitulo" data-serif></h2>
-        <p class="sub" data-t="conveniosTexto"></p>
-        <ul class="chips" id="lista-convenios"></ul>
-      </div>
-      <div id="perguntas">
-        <span class="rotulo" data-t="duvidasRotulo"></span>
-        <h2 class="h2" id="t-duvidas" data-t="duvidasTitulo" data-serif></h2>
-        <div class="perguntas" id="lista-perguntas"></div>
+        <span class="rotulo" data-t="sobreRotulo"></span>
+        <h2 class="h2" id="t-sobre" data-t="sobreTitulo" data-serif></h2>
+        <p class="sub" data-t="sobreTexto"></p>
+        <div class="acoes"><a class="btn btn-linha" href="clinica.html">Conheça a clínica</a><a class="btn btn-linha" href="clinica.html#equipe">Ver a equipe</a></div>
       </div>
     </div>
+    </div>
   </section>
-
+  <section class="secao" id="depoimentos" aria-labelledby="t-depo" hidden>
+    <div class="envolve">
+      <div class="cab-secao">
+        <div><span class="rotulo" data-t="depoimentosRotulo"></span><h2 id="t-depo" data-t="depoimentosTitulo" data-serif></h2></div>
+        
+      </div>
+      <div class="grade-depo" id="lista-depoimentos"></div>
+    </div>
+  </section>
+  <section class="cta-final" aria-labelledby="t-cta">
+    <div class="cta-foto" id="cta-foto"></div>
+    <div class="envolve"><div class="cta-txt">
+      <span class="rotulo" data-t="ctaRotulo"></span>
+      <h2 id="t-cta" data-t="ctaTitulo" data-serif></h2>
+      <p data-t="ctaTexto"></p>
+      <div class="acoes"><a class="btn btn-claro" data-agendar href="#contato" target="_blank" rel="noopener">Falar no WhatsApp</a><a class="btn btn-linha" href="#contato">Outros contatos</a></div>
+    </div></div>
+  </section>
   <section class="secao" id="contato" aria-labelledby="t-contato">
     <div class="envolve">
       <div class="cab-secao">

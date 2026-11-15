@@ -15,7 +15,9 @@ const SUPA_EMAIL = 'fjnascimento2207@gmail.com';            // o e-mail do usuá
     x.open('GET', rest + 'clinica_conteudo?id=eq.1&select=dados', false);
     x.setRequestHeader('apikey', SUPA_CHAVE); x.send();
     const d = x.status === 200 && JSON.parse(x.responseText)[0]?.dados;
-    if (d && d.clinica && Array.isArray(d.medicos)) window.DADOS = d;
+    // o que ainda não foi salvo pelo painel (seções novas) vem do dados.js
+    const P = window.DADOS;
+    if (d && d.clinica && Array.isArray(d.medicos)) window.DADOS = { ...P, ...d, clinica: { ...P.clinica, ...d.clinica }, textos: { ...P.textos, ...d.textos } };
   } catch {}
 
   // 2) As chamadas api/... que o site e o painel fazem ao server.js passam a ir para o Supabase.

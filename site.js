@@ -10,7 +10,7 @@
       sessionStorage.setItem('abertura-vista', '1');
       const sp = document.createElement('div');
       sp.className = 'splash'; sp.setAttribute('aria-hidden', 'true');
-      sp.innerHTML = '<svg viewBox="0 0 54 54"><rect width="54" height="54" rx="14" fill="#2c2013"/><path d="M15 17l12 22 12-22" fill="none" stroke="#fffcf7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path class="pulso" d="M9 33h9l3-5 4 9 3-4h17" fill="none" stroke="#c4935a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      sp.innerHTML = '<svg viewBox="0 0 54 54"><rect width="54" height="54" rx="14" fill="#5c4033"/><path d="M15 17l12 22 12-22" fill="none" stroke="#fffcf7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path class="pulso" d="M9 33h9l3-5 4 9 3-4h17" fill="none" stroke="#c9a882" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       document.body.appendChild(sp);
       setTimeout(() => { sp.classList.add('some'); setTimeout(() => sp.remove(), 600); }, 1150);
     }
@@ -42,6 +42,11 @@
   const base = nomeArquivo === 'index.html' ? '' : 'index.html';
   const letra = esc(C.nome.replace(/^Cl[ií]nica\s+/i, '')[0] || 'C');
   document.title = document.title.replace('{nome}', C.nome);
+  // Áreas de serviço: cada uma tem a sua página (area.html?a=nome-da-area)
+  const slug = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const AREAS = (D.areas || []).filter(a => a.nome), PROC = (D.procedimentos || []).filter(p => p.titulo);
+  const linkArea = a => `area.html?a=${slug(a.nome)}`;
+  const procDe = a => PROC.filter(p => slug(p.area) === slug(a.nome));
 
   /* Textos editáveis */
   $$('[data-k]').forEach(el => { el.textContent = el.dataset.k.split('.').reduce((o, k) => o?.[k], D) ?? ''; });
@@ -58,11 +63,11 @@
   /* Cabeçalho */
   const topo = $('#topo');
   if (topo) {
-    const links = [['servicos', 'Serviços'], ['estetica', 'Estética'], ['equipe', 'Equipe'], ['convenios', 'Convênios'], ['contato', 'Contato']];
+    const links = [[`${base}#areas`, 'Serviços'], ['clinica.html', 'A clínica'], ['clinica.html#equipe', 'Equipe'], ['duvidas.html', 'Convênios e dúvidas'], [`${base}#contato`, 'Contato']];
     topo.className = 'topo';
     topo.innerHTML = `<div class="envolve">
       <a class="marca" href="index.html" aria-label="${esc(C.nome)}, página inicial"><i aria-hidden="true">${letra}</i>${esc(C.nome)}</a>
-      <nav class="menu" id="menu" aria-label="Principal">${links.map(([id, t]) => `<a href="${base}#${id}">${t}</a>`).join('')}</nav>
+      <nav class="menu" id="menu" aria-label="Principal">${links.map(([h, t]) => `<a href="${h}"${h === nomeArquivo || (nomeArquivo === 'area.html' && t === 'Serviços') ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
       <a class="btn btn-escuro" href="${esc(agendar)}" target="_blank" rel="noopener">Agendar consulta</a>
       <button class="abre-menu" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span><span></span></button></div>`;
     const bt = $('.abre-menu', topo);
@@ -79,7 +84,8 @@
     rod.className = 'rodape escuro';
     rod.innerHTML = `<div class="envolve"><div class="grade">
       <div><a class="marca" href="index.html"><i aria-hidden="true">${letra}</i>${esc(C.nome)}</a><p>${esc(C.descricao)}</p></div>
-      <div><h4>Clínica</h4><ul><li><a href="${base}#servicos">Serviços</a></li><li><a href="${base}#estetica">Estética</a></li><li><a href="${base}#equipe">Equipe</a></li><li><a href="${base}#convenios">Convênios</a></li><li><a href="${base}#perguntas">Perguntas</a></li></ul></div>
+      <div><h4>Serviços</h4><ul>${AREAS.map(a => `<li><a href="${linkArea(a)}">${esc(a.nome)}</a></li>`).join('')}</ul></div>
+      <div><h4>Clínica</h4><ul><li><a href="clinica.html">A clínica</a></li><li><a href="clinica.html#equipe">Equipe</a></li><li><a href="duvidas.html">Convênios</a></li><li><a href="duvidas.html#perguntas">Perguntas</a></li></ul></div>
       <div><h4>Contato</h4><ul><li><a href="tel:${fone(C.telefone)}">${esc(C.telefone)}</a></li><li><a href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp ${esc(zapLegivel(C.whatsapp))}</a></li><li><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></li><li>${esc(C.endereco)}<br>${esc(C.bairroCidade)}</li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="privacidade.html">Política de privacidade</a></li><li><a href="cookies.html">Política de cookies</a></li><li><a href="termos.html">Termos de uso</a></li><li><a href="acessibilidade.html">Acessibilidade</a></li>${D.analytics.scriptUrl ? '<li><button class="link" id="pref-cookies">Preferências de cookies</button></li>' : ''}</ul></div>
     </div>
@@ -115,7 +121,7 @@
   /* Seções */
   put('#numeros', D.numeros.filter(n => n.valor).map(n => `<div><b>${esc(n.valor)}</b><span>${esc(n.rotulo)}</span></div>`).join(''));
   const fx = $('#faixa');
-  if (fx) { const itens = [...D.servicos, ...D.estetica].map(s => `<span>${esc(s.titulo)}</span>`).join('') + `<span><em>${esc(C.nome)}</em></span>`; fx.innerHTML = itens + itens; }
+  if (fx) { const itens = PROC.map(s => `<span>${esc(s.titulo)}</span>`).join('') + `<span><em>${esc(C.nome)}</em></span>`; fx.innerHTML = itens + itens; }
   const des = d => `<svg class="ilustra" viewBox="0 0 120 120" aria-hidden="true">${d}</svg>`;
   const ILUSTRA = [
     [/valva/i, '<circle cx="60" cy="60" r="38"/><path d="M60 22v38L28 80M60 60l32 20"/><path d="M42 30c6 10 6 20 0 30M78 30c-6 10-6 20 0 30"/>'],
@@ -134,10 +140,34 @@
   ];
   const ilustraDe = t => des(ILUSTRA.find(([r]) => r.test(t))[1]);
   const ehEstetica = a => /dermat|est[eé]t/i.test(a || '');
-  put('#lista-servicos', D.servicos.map((s, i) => `<article class="cartao-est">${ilustraDe(s.titulo)}<span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${esc(s.titulo)}</h3><p>${esc(s.texto)}</p>
-    <a class="agendar-link" href="${esc(zapServico(s.titulo))}" target="_blank" rel="noopener">Agendar ${ic.seta}</a></article>`).join(''));
-  put('#lista-estetica', D.estetica.map(s => `<article class="cartao-est">${ilustraDe(s.titulo + ' estética')}<h3>${esc(s.titulo)}</h3><p>${esc(s.texto)}</p>${s.quemRealiza ? `<div class="quem">Quem realiza: <b>${esc(s.quemRealiza)}</b></div>` : ''}
-    <a class="agendar-link" href="${esc(zapServico(`avaliação para ${s.titulo}`))}" target="_blank" rel="noopener">Agendar avaliação ${ic.seta}</a></article>`).join(''));
+  const cartaoProc = (p, i, est) => `<article class="cartao-est">${ilustraDe(p.titulo + (est ? ' estética' : ''))}<span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p>${p.quemRealiza ? `<div class="quem">Quem realiza: <b>${esc(p.quemRealiza)}</b></div>` : ''}
+    <a class="agendar-link" href="${esc(zapServico(est ? `avaliação para ${p.titulo}` : p.titulo))}" target="_blank" rel="noopener">${est ? 'Agendar avaliação' : 'Agendar'} ${ic.seta}</a></article>`;
+  put('#lista-areas', AREAS.map((a, i) => `<a class="area-cartao" href="${linkArea(a)}">
+    <span class="area-foto">${a.foto ? `<img src="${esc(a.foto)}" alt="" loading="lazy">` : ''}</span>
+    <span class="area-txt"><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(a.nome)}</b><span>${esc(a.resumo || '')}</span><span class="area-ver">Ver serviços ${ic.seta}</span></span></a>`).join(''));
+  /* Página de uma área */
+  const pa = $('#pagina-area');
+  if (pa) {
+    const q = new URLSearchParams(location.search).get('a'), a = AREAS.find(x => slug(x.nome) === q) || AREAS[0];
+    if (a) {
+      const est = ehEstetica(a.nome), fotos = [a.foto, a.foto2, a.foto3].filter(Boolean), lista = procDe(a);
+      const pergs = D.perguntas.filter(p => p.area && slug(p.area) === slug(a.nome));
+      document.title = `${a.nome} · ${C.nome}`;
+      pa.innerHTML = `<section class="area-topo"><div class="envolve">
+        <a class="voltar" href="${base}#areas">${ic.esq} Todos os serviços</a>
+        <div class="area-cab"><div><span class="rotulo">${esc(T.areasRotulo || 'Serviços')}</span><h1>${serifUltima(a.nome)}</h1></div>
+          <div><p>${esc(a.texto || a.resumo || '')}</p><div class="acoes"><a class="btn btn-escuro" href="${esc(zapServico(est ? `avaliação em ${a.nome}` : `consulta em ${a.nome}`))}" target="_blank" rel="noopener">Agendar ${est ? 'avaliação' : 'consulta'} ${ic.seta}</a></div></div></div>
+        ${fotos.length ? `<div class="area-fotos n${fotos.length}">${fotos.map((f, i) => `<img src="${esc(f)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</div>` : ''}</div></section>
+      <section class="secao escuro"><div class="envolve">
+        <div class="cab-secao"><div><span class="rotulo">O que fazemos</span><h2>${serifUltima(lista.length === 1 ? '1 serviço' : `${lista.length} serviços`)}</h2></div><p>Toque em agendar para falar com a recepção pelo WhatsApp. A mensagem já vai com o nome do serviço.</p></div>
+        <div class="grade-proc">${lista.map((p, i) => cartaoProc(p, i, est)).join('')}</div>
+        ${est ? `<p class="aviso">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>')}Os resultados variam de pessoa para pessoa. A indicação depende de avaliação médica individual. Nenhum procedimento é feito sem consulta de avaliação.</p>` : ''}
+      </div></section>
+      ${pergs.length ? `<section class="secao"><div class="envolve duas-col"><div><span class="rotulo">Dúvidas</span><h2 class="h2">${serifUltima('Sobre ' + a.nome.toLowerCase())}</h2><p class="sub"><a href="duvidas.html">Ver todas as perguntas</a></p></div><div class="perguntas">${pergs.map(p => `<details><summary>${esc(p.pergunta)}</summary><p>${esc(p.resposta)}</p></details>`).join('')}</div></div></section>` : ''}
+      <section class="secao"><div class="envolve"><div class="cab-secao"><div><span class="rotulo">Outras áreas</span><h2>${serifUltima('Veja também')}</h2></div></div>
+        <div class="outras-areas">${AREAS.filter(x => x !== a).map(x => `<a href="${linkArea(x)}">${x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy">` : ''}<span>${esc(x.nome)}</span>${ic.seta}</a>`).join('')}</div></div></section>`;
+    }
+  }
   put('#lista-equipe', D.medicos.map(m => {
     // CFM: especialidade só aparece com RQE. Sem RQE, aparece como médico/médica.
     const esp = m.especialidade && m.rqe ? `${esc(m.especialidade)} · RQE ${esc(m.rqe)}` : (/^Dra\b/i.test(m.nome) ? 'Médica' : 'Médico');
@@ -156,6 +186,14 @@
     $('#galeria').hidden = false;
     put('#lista-galeria', gal.map((g, i) => `<figure class="${i === 0 ? 'alta' : i === 1 ? 'larga' : ''}"><img src="${esc(g.foto)}" alt="${esc(g.legenda || '')}" loading="lazy">${g.legenda ? `<figcaption>${esc(g.legenda)}</figcaption>` : ''}</figure>`).join(''));
   }
+  /* Sobre, estrutura, como funciona, depoimentos e chamada final */
+  $$('[data-foto]').forEach(el => { const f = C[el.dataset.foto]; if (f) el.innerHTML = `<img src="${esc(f)}" alt="" loading="lazy">`; else el.hidden = true; });
+  put('#lista-estrutura', (D.estrutura || []).filter(e => e.foto).map(e => `<figure><img src="${esc(e.foto)}" alt="${esc(e.legenda || '')}" loading="lazy">${e.legenda ? `<figcaption>${esc(e.legenda)}</figcaption>` : ''}</figure>`).join(''));
+  put('#lista-passos', (D.passos || []).filter(p => p.titulo).map((p, i) => `<li><span class="n">${String(i + 1).padStart(2, '0')}</span><div><h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p></div></li>`).join(''));
+  const dep = (D.depoimentos || []).filter(d => d.texto);
+  if ($('#depoimentos')) { $('#depoimentos').hidden = !dep.length; put('#lista-depoimentos', dep.map(d => `<figure class="depo"><blockquote>${esc(d.texto)}</blockquote><figcaption>${d.foto ? `<img src="${esc(d.foto)}" alt="" loading="lazy" width="48" height="48">` : ''}<span>${esc(d.nome)}</span></figcaption></figure>`).join('')); }
+  const cta = $('#cta-foto');
+  if (cta && C.fotoCta) cta.innerHTML = `<picture>${C.fotoCtaCelular ? `<source media="(max-width: 640px)" srcset="${esc(C.fotoCtaCelular)}">` : ''}<img src="${esc(C.fotoCta)}" alt="" loading="lazy"></picture>`;
   put('#lista-outros', (D.outrosProfissionais || []).filter(o => o.nome).map(o => `<span><b>${esc(o.nome)}</b> · ${esc(o.profissao)} · ${esc(o.conselho)} ${esc(o.registro)}</span>`).join(''));
   put('#lista-convenios', D.convenios.filter(Boolean).map(c => `<li>${esc(c)}</li>`).join(''));
   put('#lista-perguntas', D.perguntas.map(p => `<details><summary>${esc(p.pergunta)}</summary><p>${esc(p.resposta)}</p></details>`).join(''));
@@ -167,14 +205,6 @@
     [C.linkMapa, ic.pino, 'Como chegar', `${C.endereco}, ${C.bairroCidade}`, true]
   ].map(([href, i, t, v, fora]) => `<a class="tile" href="${esc(href)}"${fora ? ' target="_blank" rel="noopener"' : ''}><span class="tile-ic">${i}</span><span class="tile-txt"><b>${esc(t)}</b><span>${esc(v)}</span></span><span class="tile-seta">${ic.seta}</span></a>`).join(''));
   put('#horarios-card', `<div class="hoje-status ${st.cls}"><i aria-hidden="true"></i>${esc(st.txt)}</div>${listaHorarios}`);
-
-  /* Abas Clínica geral / Estética */
-  const abas = $$('.abas [role=tab]');
-  const abaAtiva = i => abas.forEach((a, j) => { a.setAttribute('aria-selected', j === i); a.tabIndex = j === i ? 0 : -1; const p = $('#' + a.getAttribute('aria-controls')); p.hidden = j !== i; if (j === i) atualizaCarrossel(p); });
-  abas.forEach((a, i) => { a.onclick = () => abaAtiva(i); a.onkeydown = e => { if (/Arrow(Left|Right)/.test(e.key)) { const j = (i + 1) % abas.length; abaAtiva(j); abas[j].focus(); } }; });
-  const vaiEstetica = () => { if (location.hash === '#estetica' && abas[1]) abaAtiva(1); };
-  addEventListener('hashchange', vaiEstetica);
-  $$('a[href$="#estetica"]').forEach(a => a.addEventListener('click', () => setTimeout(vaiEstetica)));
 
   /* Carrossel: rola de lado (arrastar, setas, dedo) para a página não ficar enorme */
   function atualizaCarrossel(raiz) { const c = raiz?.querySelector?.('.trilho') ? raiz : raiz?.closest?.('.carrossel'); c?._atualiza?.(); }
@@ -204,7 +234,6 @@
     t.addEventListener('dragstart', e => e.preventDefault());
     c._atualiza();
   });
-  vaiEstetica();
 
   /* Filtro da equipe por área */
   const fe = $('#filtros-equipe'), cards = $$('#lista-equipe .medico');
@@ -229,7 +258,7 @@
       gp.setAttribute('aria-labelledby', `gt-${i}`);
       gp.classList.toggle('area-est', ehEstetica(c.area)); gp.classList.toggle('area-cardio', !ehEstetica(c.area));
       gp.innerHTML = `<span class="rotulo">${esc(c.area)}</span><h3>${esc(c.opcao)}</h3><p>${esc(c.explica)}</p>
-        ${quem.length ? `<div><span class="rotulo" style="display:block;margin-bottom:10px">Quem atende</span><div class="quem-atende">${quem.map(m => `<a href="#equipe" data-area="${esc(c.area)}"><i aria-hidden="true">${m.foto ? `<img src="${esc(m.foto)}" alt="" loading="lazy" width="32" height="32">` : esc(iniciais(m.nome))}</i><span>${esc(m.nome)}<small>CRM/${esc(m.uf)} ${esc(m.crm)}</small></span></a>`).join('')}</div></div>` : ''}
+        ${quem.length ? `<div><span class="rotulo" style="display:block;margin-bottom:10px">Quem atende</span><div class="quem-atende">${quem.map(m => `<a href="${$('#equipe') ? '' : 'clinica.html'}#equipe" data-area="${esc(c.area)}"><i aria-hidden="true">${m.foto ? `<img src="${esc(m.foto)}" alt="" loading="lazy" width="32" height="32">` : esc(iniciais(m.nome))}</i><span>${esc(m.nome)}<small>CRM/${esc(m.uf)} ${esc(m.crm)}</small></span></a>`).join('')}</div></div>` : ''}
         <div class="acoes"><a class="btn btn-escuro" href="${esc(zapServico(c.agendar || c.opcao))}" target="_blank" rel="noopener">Agendar ${esc(c.agendar || c.opcao)} ${ic.seta}</a></div>`;
       $$('[data-area]', gp).forEach(a => a.addEventListener('click', () => $$('#filtros-equipe button').find(b => b.textContent === a.dataset.area)?.click()));
     };
@@ -290,16 +319,18 @@
   if (bm) {
     const i2 = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const itens = [
-      ['abertura', '#conteudo', 'Início', i2('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>')],
-      ['servicos', '#servicos', 'Serviços', i2('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M6 11h3l1.5-2.5 2 5 1.5-2.5h4"/>')],
+      ['abertura', 'index.html', 'Início', i2('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>')],
+      ['areas', `${base}#areas`, 'Serviços', i2('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M6 11h3l1.5-2.5 2 5 1.5-2.5h4"/>')],
       ['agendar', agendar, 'Agendar', i2('<path d="M12 6v12M6 12h12"/>')],
-      ['equipe', '#equipe', 'Equipe', i2('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14.5a5 5 0 0 1 2.5 4.5"/>')],
-      ['contato', '#contato', 'Contato', i2('<path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/>')]
+      ['clinica', 'clinica.html', 'A clínica', i2('<path d="M4 20V9l8-5 8 5v11"/><path d="M10 20v-5h4v5M12 8v4M10 10h4"/>')],
+      ['contato', `${base}#contato`, 'Contato', i2('<path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/>')]
     ];
     bm.innerHTML = itens.map(([id, href, t, i]) => id === 'agendar'
       ? `<a class="bm-agendar" href="${esc(href)}" target="_blank" rel="noopener" aria-label="Agendar consulta pelo WhatsApp"><span>${i}</span></a>`
-      : `<a href="${base}${href}" data-bm="${id}">${i}<span>${t}</span></a>`).join('');
+      : `<a href="${href}" data-bm="${id}">${i}<span>${t}</span></a>`).join('');
     const alvos = itens.map(([id]) => id === 'abertura' ? $('.abertura') : $('#' + id)).filter(Boolean);
+    const daPagina = { 'clinica.html': 'clinica', 'area.html': 'areas', 'duvidas.html': 'clinica' }[nomeArquivo];
+    if (daPagina) $$('[data-bm]', bm).forEach(a => a.classList.toggle('on', a.dataset.bm === daPagina));
     // a seção ativa é a última cujo topo já passou de 40% da tela
     const marcaBarra = () => {
       const linha = innerHeight * .4, atual = alvos.filter(el => el.getBoundingClientRect().top <= linha).pop() || alvos[0];
@@ -307,8 +338,8 @@
       $$('[data-bm]', bm).forEach(a => a.classList.toggle('on', a.dataset.bm === id));
     };
     let pedido = 0;
-    addEventListener('scroll', () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; marcaBarra(); }); }, { passive: true });
-    if (alvos.length) marcaBarra();
+    if (!daPagina) addEventListener('scroll', () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; marcaBarra(); }); }, { passive: true });
+    if (alvos.length && !daPagina) marcaBarra();
   }
 
   /* Linha de batimento no começo de cada seção: se desenha quando aparece */
@@ -342,7 +373,7 @@
   /* Animações (desligam se a pessoa pediu menos movimento no sistema) */
   if (!('IntersectionObserver' in window) || calmo) return;
   document.documentElement.classList.add('com-js');
-  ['.cab-secao', '.guia', '.abas', '.carrossel', '.filtros', '.duas-col > div', '.tiles .tile', '.contato-baixo > *'].forEach(sel => $$(sel).forEach((el, i) => { el.classList.add('surge'); el.style.setProperty('--atraso', `${Math.min(i % 6, 5) * 0.07}s`); }));
+  ['.cab-secao', '.guia', '.area-cartao', '.grade-proc > *', '.jornada li', '.depo', '.estrutura-grade figure', '.outras-areas a', '.carrossel', '.filtros', '.duas-col > div', '.tiles .tile', '.contato-baixo > *'].forEach(sel => $$(sel).forEach((el, i) => { el.classList.add('surge'); el.style.setProperty('--atraso', `${Math.min(i % 6, 5) * 0.07}s`); }));
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.surge').forEach(el => io.observe(el));
   $$('.numeros b').forEach(b => {

@@ -3,31 +3,30 @@ window.DADOS = {
     "tema": "marfim"
   },
   "clinica": {
-    "nome": "Clínica Vita",
+    "nome": "Clínica Vital",
     "chamada": "Do coração à pele, com o mesmo cuidado.",
     "descricao": "Consultas com cirurgiões cardiovasculares e cardiologista, preparo e acompanhamento de cirurgias do coração, e procedimentos estéticos indicados após avaliação médica individual.",
-    "razaoSocial": "Clínica Vita Serviços Médicos Ltda.",
+    "razaoSocial": "Clínica Vital Serviços Médicos Ltda.",
     "cnpj": "12.345.678/0001-90",
     "endereco": "Rua Haddock Lobo, 1420, conj. 52",
     "bairroCidade": "Jardins, São Paulo/SP",
     "cep": "01414-002",
     "telefone": "(11) 0000-0000",
     "whatsapp": "5511900000000",
-    "email": "contato@clinicavita.com.br",
+    "email": "contato@clinicavital.com.br",
     "linkMapa": "https://maps.google.com/?q=Rua+Haddock+Lobo+1420+Sao+Paulo",
-    "fotoRecepcao": "img/recepcao.jpg",
-    "videoRecepcao": ""
+    "fotoRecepcao": "img/hero.webp",
+    "videoRecepcao": "",
+    "fotoSobre": "img/clinica.webp",
+    "fotoPassos": "img/paciente.webp",
+    "fotoCta": "img/cta-desktop.webp",
+    "fotoCtaCelular": "img/cta-mobile.webp"
   },
   "textos": {
-    "rotuloTopo": "Cirurgia cardiovascular · Estética · Jardins, São Paulo/SP",
+    "rotuloTopo": "Cirurgia cardiovascular · Cardiologia · Estética · Jardins, São Paulo/SP",
     "comecarRotulo": "Por onde começar",
     "comecarTitulo": "O que você procura?",
     "comecarTexto": "Escolha uma opção e veja como funciona, quem atende e como agendar. Não é preciso contar nada sobre sua saúde aqui.",
-    "servicosRotulo": "Atendimentos",
-    "servicosTitulo": "Do coração à pele, com avaliação antes",
-    "servicosTexto": "As cirurgias são feitas em hospitais parceiros. Consultas, exames, preparo e retornos acontecem aqui na clínica.",
-    "abaClinica": "Cardiovascular",
-    "abaEstetica": "Estética",
     "equipeRotulo": "Corpo clínico",
     "equipeTitulo": "Quem vai atender você",
     "equipeTexto": "Todos os médicos têm o registro no CRM informado. A especialidade aparece apenas quando há Registro de Qualificação de Especialista (RQE).",
@@ -43,7 +42,23 @@ window.DADOS = {
     "bannerTitulo": "Uma equipe do diagnóstico ao retorno.",
     "galeriaRotulo": "O espaço",
     "galeriaTitulo": "Conheça a clínica",
-    "galeriaTexto": "Recepção, consultórios e áreas de espera nos Jardins, em São Paulo."
+    "galeriaTexto": "Recepção, consultórios e áreas de espera nos Jardins, em São Paulo.",
+    "areasRotulo": "Atendimentos",
+    "areasTitulo": "Do coração à pele, com avaliação antes",
+    "areasTexto": "As cirurgias são feitas em hospitais parceiros. Consultas, exames, preparo e retornos acontecem aqui na clínica. Escolha uma área para ver os serviços.",
+    "sobreRotulo": "A clínica",
+    "sobreTitulo": "Uma abordagem que enxerga você por inteiro",
+    "sobreTexto": "Reunimos cirurgia cardiovascular, cardiologia, estética e saúde integrativa no mesmo lugar, com conversa entre as especialidades. Toda decisão parte de uma avaliação médica individual.",
+    "estruturaRotulo": "Estrutura",
+    "estruturaTitulo": "Um ambiente pensado para o seu conforto",
+    "estruturaTexto": "Recepção, consultórios e sala de exames nos Jardins, em São Paulo.",
+    "passosRotulo": "Como funciona",
+    "passosTitulo": "Sua jornada em quatro passos",
+    "depoimentosRotulo": "Depoimentos",
+    "depoimentosTitulo": "Quem já passou por aqui",
+    "ctaRotulo": "Agende sua avaliação",
+    "ctaTitulo": "O primeiro passo para cuidar de você por inteiro",
+    "ctaTexto": "Fale com a recepção e escolha um horário que funcione para você."
   },
   "diretorTecnico": {
     "nome": "Dr. Bruno Oliveira",
@@ -91,7 +106,7 @@ window.DADOS = {
       "especialidade": "Cirurgia Cardiovascular",
       "rqe": "34521",
       "bio": "Cirurgião cardiovascular. Atua em revascularização do miocárdio e cirurgia de valvas, do preparo ao acompanhamento depois da alta.",
-      "foto": "img/medico-bruno.jpg"
+      "foto": "img/equipe-dr-a.webp"
     },
     {
       "nome": "Dra. Camila Ferreira",
@@ -101,7 +116,7 @@ window.DADOS = {
       "especialidade": "Dermatologia",
       "rqe": "45678",
       "bio": "Dermatologista. Atua em saúde da pele e procedimentos estéticos, sempre com consulta de avaliação antes.",
-      "foto": "img/medico-camila.jpg"
+      "foto": "img/equipe-dra-b.webp"
     },
     {
       "nome": "Dr. Rafael Mendes",
@@ -111,7 +126,7 @@ window.DADOS = {
       "especialidade": "Cirurgia Cardiovascular",
       "rqe": "41876",
       "bio": "Cirurgião cardiovascular com atuação em cirurgia da aorta e de valvas cardíacas, incluindo técnicas minimamente invasivas quando indicadas.",
-      "foto": "img/medico-rafael.jpg"
+      "foto": "img/equipe-dr-d.webp"
     },
     {
       "nome": "Dra. Juliana Santos",
@@ -121,7 +136,7 @@ window.DADOS = {
       "especialidade": "Cardiologia",
       "rqe": "56789",
       "bio": "Cardiologista. Faz a avaliação clínica, o preparo antes da cirurgia e o acompanhamento de pressão, arritmias e insuficiência cardíaca.",
-      "foto": "img/medico-juliana.jpg"
+      "foto": "img/equipe-dra-c.webp"
     }
   ],
   "outrosProfissionais": [
@@ -170,63 +185,6 @@ window.DADOS = {
       "agendar": "avaliação para procedimento estético"
     }
   ],
-  "servicos": [
-    {
-      "titulo": "Consulta com cirurgião",
-      "texto": "Avaliação da indicação de cirurgia, revisão de exames e conversa sobre riscos e alternativas."
-    },
-    {
-      "titulo": "Revascularização do miocárdio",
-      "texto": "Cirurgia de ponte de safena e mamária, indicada a partir do cateterismo e do quadro de cada pessoa."
-    },
-    {
-      "titulo": "Cirurgia de valvas",
-      "texto": "Plástica ou troca das valvas mitral, aórtica e tricúspide, conforme a avaliação."
-    },
-    {
-      "titulo": "Cirurgia da aorta",
-      "texto": "Tratamento de aneurismas e dissecções da aorta torácica, planejado com exames de imagem."
-    },
-    {
-      "titulo": "Avaliação pré-operatória",
-      "texto": "Consulta com cardiologista e exames para conhecer os riscos e planejar a cirurgia."
-    },
-    {
-      "titulo": "Acompanhamento pós-operatório",
-      "texto": "Retornos depois da alta, cuidado com a cicatriz, ajuste de remédios e liberação de atividades."
-    },
-    {
-      "titulo": "Exames do coração",
-      "texto": "Eletrocardiograma, ecocardiograma, Holter e MAPA, com laudo médico."
-    }
-  ],
-  "estetica": [
-    {
-      "titulo": "Toxina botulínica",
-      "texto": "Aplicação para rugas de expressão. A indicação, a dose e os pontos dependem da avaliação. O efeito é temporário.",
-      "quemRealiza": "Médica dermatologista"
-    },
-    {
-      "titulo": "Preenchimento com ácido hialurônico",
-      "texto": "Reposição de volume em áreas específicas do rosto. Contraindicações e riscos são discutidos antes de qualquer aplicação.",
-      "quemRealiza": "Médica dermatologista"
-    },
-    {
-      "titulo": "Bioestimulador de colágeno",
-      "texto": "Estimula a produção de colágeno ao longo de semanas. Indicação e número de sessões definidos na avaliação.",
-      "quemRealiza": "Médica dermatologista"
-    },
-    {
-      "titulo": "Peeling químico",
-      "texto": "Renovação das camadas superficiais da pele. Exige cuidado com o sol antes e depois e pode causar vermelhidão e descamação.",
-      "quemRealiza": "Médica dermatologista"
-    },
-    {
-      "titulo": "Tratamento de cicatrizes",
-      "texto": "Cuidado de cicatrizes, inclusive as de cirurgia, com técnicas escolhidas conforme o tipo de pele e o tempo da cicatriz.",
-      "quemRealiza": "Médica dermatologista"
-    }
-  ],
   "convenios": [
     "Bradesco Saúde",
     "SulAmérica",
@@ -241,32 +199,38 @@ window.DADOS = {
   "perguntas": [
     {
       "pergunta": "Preciso de encaminhamento para consultar o cirurgião?",
-      "resposta": "Não. Você pode marcar direto pelo WhatsApp ou telefone. Traga os exames que tiver (cateterismo, ecocardiograma, tomografia) e a lista de remédios. Alguns convênios exigem guia."
+      "resposta": "Não. Você pode marcar direto pelo WhatsApp ou telefone. Traga os exames que tiver (cateterismo, ecocardiograma, tomografia) e a lista de remédios. Alguns convênios exigem guia.",
+      "area": "Cirurgia cardiovascular"
     },
     {
       "pergunta": "Onde a cirurgia é feita?",
-      "resposta": "Em hospitais parceiros, com centro cirúrgico e UTI cardiológica. A consulta, o preparo e os retornos acontecem aqui na clínica."
+      "resposta": "Em hospitais parceiros, com centro cirúrgico e UTI cardiológica. A consulta, o preparo e os retornos acontecem aqui na clínica.",
+      "area": "Cirurgia cardiovascular"
     },
     {
       "pergunta": "O convênio cobre a cirurgia?",
-      "resposta": "Depende do plano e do procedimento. A recepção confere a cobertura e a autorização antes de marcar a cirurgia."
+      "resposta": "Depende do plano e do procedimento. A recepção confere a cobertura e a autorização antes de marcar a cirurgia.",
+      "area": "Cirurgia cardiovascular"
     },
     {
       "pergunta": "Posso marcar um procedimento estético sem consulta?",
-      "resposta": "Não. Todo procedimento começa com uma avaliação, em que a médica verifica a indicação, as contraindicações e explica os riscos."
+      "resposta": "Não. Todo procedimento começa com uma avaliação, em que a médica verifica a indicação, as contraindicações e explica os riscos.",
+      "area": "Estética facial"
     },
     {
       "pergunta": "Atendem urgência?",
-      "resposta": "Não somos pronto-socorro. Em dor no peito, falta de ar ou outra emergência, ligue 192 (SAMU) ou procure o pronto atendimento mais próximo."
+      "resposta": "Não somos pronto-socorro. Em dor no peito, falta de ar ou outra emergência, ligue 192 (SAMU) ou procure o pronto atendimento mais próximo.",
+      "area": ""
     },
     {
       "pergunta": "Como confirmo o registro de um médico?",
-      "resposta": "Pelo número de CRM e o estado, na busca pública de médicos do Conselho Federal de Medicina (portal.cfm.org.br). Cada cartão da equipe tem esse link."
+      "resposta": "Pelo número de CRM e o estado, na busca pública de médicos do Conselho Federal de Medicina (portal.cfm.org.br). Cada cartão da equipe tem esse link.",
+      "area": ""
     }
   ],
   "privacidade": {
     "encarregadoNome": "Mariana Costa",
-    "encarregadoEmail": "privacidade@clinicavita.com.br",
+    "encarregadoEmail": "privacidade@clinicavital.com.br",
     "prazoRetencaoMeses": 12,
     "atualizadoEm": "11/11/2026"
   },
@@ -275,20 +239,239 @@ window.DADOS = {
   },
   "galeria": [
     {
-      "foto": "img/espaco-corredor.jpg",
-      "legenda": "Corredor dos consultórios"
+      "foto": "img/clinica.webp",
+      "legenda": "Sala de espera"
     },
     {
-      "foto": "img/recepcao.jpg",
+      "foto": "img/equipe-grupo.webp",
+      "legenda": "Parte da equipe"
+    },
+    {
+      "foto": "img/facial-skinbooster.webp",
+      "legenda": "Sala de procedimentos"
+    },
+    {
+      "foto": "img/medicoconsulta.webp",
+      "legenda": "Consultório"
+    }
+  ],
+  "areas": [
+    {
+      "nome": "Cirurgia cardiovascular",
+      "resumo": "Consulta, preparo e acompanhamento de cirurgias do coração.",
+      "texto": "As cirurgias são feitas em hospitais parceiros, com centro cirúrgico e UTI cardiológica. Consulta, preparo e retornos acontecem aqui na clínica.",
+      "foto": "img/medicoconsulta.webp",
+      "foto2": "img/medicoatendendo.webp",
+      "foto3": "img/cardio-macro-estetoscopio.webp"
+    },
+    {
+      "nome": "Cardiologia",
+      "resumo": "Consultas e exames para diagnosticar cedo e acompanhar de perto.",
+      "texto": "Avaliação clínica do coração e dos fatores de risco, com os exames feitos aqui e laudo médico.",
+      "foto": "img/cardio-ecocardiograma.webp",
+      "foto2": "img/cardio-ecg.webp",
+      "foto3": "img/cardio-ergometrico.webp"
+    },
+    {
+      "nome": "Estética facial",
+      "resumo": "Procedimentos para a pele do rosto, sempre depois de uma avaliação.",
+      "texto": "Todo procedimento começa por uma consulta. Nela a médica vê se há indicação, explica as opções, os riscos e os cuidados.",
+      "foto": "img/facial-toxina.webp",
+      "foto2": "img/facial-preenchimento.webp",
+      "foto3": "img/facial-bioestimulador.webp"
+    },
+    {
+      "nome": "Estética corporal",
+      "resumo": "Protocolos para o corpo, combinados conforme a avaliação.",
+      "texto": "O plano é definido na consulta, de acordo com a indicação e com o que é possível para cada pessoa.",
+      "foto": "img/corporal-principal.webp",
+      "foto2": "img/corporal-tecnologia.webp",
+      "foto3": "img/facial-skinbooster.webp"
+    },
+    {
+      "nome": "Saúde integrativa",
+      "resumo": "Emagrecimento e equilíbrio metabólico com acompanhamento.",
+      "texto": "Cuidado que une coração, metabolismo e alimentação em um só plano, com metas e retornos combinados.",
+      "foto": "img/integrativa-nutrologia.webp",
+      "foto2": "img/integrativa-lifestyle.webp",
+      "foto3": ""
+    }
+  ],
+  "procedimentos": [
+    {
+      "area": "Cirurgia cardiovascular",
+      "titulo": "Consulta com cirurgião",
+      "texto": "Avaliação da indicação de cirurgia, revisão de exames e conversa sobre riscos e alternativas.",
+      "quemRealiza": ""
+    },
+    {
+      "area": "Cirurgia cardiovascular",
+      "titulo": "Revascularização do miocárdio",
+      "texto": "Cirurgia de ponte de safena e mamária, indicada a partir do cateterismo e do quadro de cada pessoa.",
+      "quemRealiza": ""
+    },
+    {
+      "area": "Cirurgia cardiovascular",
+      "titulo": "Cirurgia de valvas",
+      "texto": "Plástica ou troca das valvas mitral, aórtica e tricúspide, conforme a avaliação.",
+      "quemRealiza": ""
+    },
+    {
+      "area": "Cirurgia cardiovascular",
+      "titulo": "Cirurgia da aorta",
+      "texto": "Tratamento de aneurismas e dissecções da aorta torácica, planejado com exames de imagem.",
+      "quemRealiza": ""
+    },
+    {
+      "area": "Cardiologia",
+      "titulo": "Avaliação pré-operatória",
+      "texto": "Consulta com cardiologista e exames para conhecer os riscos e planejar a cirurgia.",
+      "quemRealiza": ""
+    },
+    {
+      "area": "Cirurgia cardiovascular",
+      "titulo": "Acompanhamento pós-operatório",
+      "texto": "Retornos depois da alta, cuidado com a cicatriz, ajuste de remédios e liberação de atividades.",
+      "quemRealiza": ""
+    },
+    {
+      "area": "Cardiologia",
+      "titulo": "Exames do coração",
+      "texto": "Eletrocardiograma, ecocardiograma, Holter e MAPA, com laudo médico.",
+      "quemRealiza": ""
+    },
+    {
+      "area": "Cardiologia",
+      "titulo": "Consulta cardiológica",
+      "texto": "Avaliação clínica do coração e dos fatores de risco.",
+      "quemRealiza": ""
+    },
+    {
+      "area": "Cardiologia",
+      "titulo": "Teste ergométrico",
+      "texto": "Avaliação do coração durante o esforço físico.",
+      "quemRealiza": ""
+    },
+    {
+      "area": "Cardiologia",
+      "titulo": "Cardiologia esportiva",
+      "texto": "Avaliação para praticar atividade física com segurança.",
+      "quemRealiza": ""
+    },
+    {
+      "area": "Estética facial",
+      "titulo": "Toxina botulínica",
+      "texto": "Aplicação para rugas de expressão. A indicação, a dose e os pontos dependem da avaliação. O efeito é temporário.",
+      "quemRealiza": "Médica dermatologista"
+    },
+    {
+      "area": "Estética facial",
+      "titulo": "Preenchimento com ácido hialurônico",
+      "texto": "Reposição de volume em áreas específicas do rosto. Contraindicações e riscos são discutidos antes de qualquer aplicação.",
+      "quemRealiza": "Médica dermatologista"
+    },
+    {
+      "area": "Estética facial",
+      "titulo": "Bioestimulador de colágeno",
+      "texto": "Estimula a produção de colágeno ao longo de semanas. Indicação e número de sessões definidos na avaliação.",
+      "quemRealiza": "Médica dermatologista"
+    },
+    {
+      "area": "Estética facial",
+      "titulo": "Peeling químico",
+      "texto": "Renovação das camadas superficiais da pele. Exige cuidado com o sol antes e depois e pode causar vermelhidão e descamação.",
+      "quemRealiza": "Médica dermatologista"
+    },
+    {
+      "area": "Estética facial",
+      "titulo": "Tratamento de cicatrizes",
+      "texto": "Cuidado de cicatrizes, inclusive as de cirurgia, com técnicas escolhidas conforme o tipo de pele e o tempo da cicatriz.",
+      "quemRealiza": "Médica dermatologista"
+    },
+    {
+      "area": "Estética corporal",
+      "titulo": "Gordura localizada",
+      "texto": "Tecnologias não invasivas, indicadas depois da avaliação.",
+      "quemRealiza": "Médica dermatologista"
+    },
+    {
+      "area": "Estética corporal",
+      "titulo": "Flacidez",
+      "texto": "Radiofrequência e bioestímulo de colágeno, conforme a indicação.",
+      "quemRealiza": "Médica dermatologista"
+    },
+    {
+      "area": "Estética corporal",
+      "titulo": "Celulite e estrias",
+      "texto": "Tratamentos combinados para a textura da pele.",
+      "quemRealiza": "Médica dermatologista"
+    },
+    {
+      "area": "Saúde integrativa",
+      "titulo": "Emagrecimento com acompanhamento",
+      "texto": "Plano individual, com metas realistas e retornos.",
+      "quemRealiza": "Médico e nutricionista"
+    },
+    {
+      "area": "Saúde integrativa",
+      "titulo": "Orientação nutricional",
+      "texto": "Alimentação ajustada à rotina e aos exames.",
+      "quemRealiza": "Nutricionista"
+    },
+    {
+      "area": "Saúde integrativa",
+      "titulo": "Reabilitação cardíaca",
+      "texto": "Exercício supervisionado depois de cirurgia ou evento cardíaco.",
+      "quemRealiza": "Fisioterapeuta"
+    }
+  ],
+  "estrutura": [
+    {
+      "foto": "img/estrutura-recepcao.webp",
       "legenda": "Recepção"
     },
     {
-      "foto": "img/espaco-consulta-bruno.jpg",
-      "legenda": "Consulta com o cirurgião"
+      "foto": "img/estrutura-consultorio.webp",
+      "legenda": "Consultório"
     },
     {
-      "foto": "img/espaco-consulta-juliana.jpg",
-      "legenda": "Consulta com a cardiologista"
+      "foto": "img/estrutura-sala-exames.webp",
+      "legenda": "Sala de exames"
+    }
+  ],
+  "passos": [
+    {
+      "titulo": "Contato",
+      "texto": "Fale com a recepção pelo WhatsApp ou telefone e escolha o horário."
+    },
+    {
+      "titulo": "Avaliação",
+      "texto": "Consulta para entender sua saúde, seus exames e o que você procura."
+    },
+    {
+      "titulo": "Plano",
+      "texto": "O médico explica as opções, os riscos e o que esperar de cada uma."
+    },
+    {
+      "titulo": "Acompanhamento",
+      "texto": "Retornos combinados para ver a evolução e ajustar o cuidado."
+    }
+  ],
+  "depoimentos": [
+    {
+      "texto": "A recepção me ajudou a organizar os exames antes da consulta. O médico explicou cada passo com calma.",
+      "nome": "M. S., paciente",
+      "foto": "img/depoimento-avatar-1.webp"
+    },
+    {
+      "texto": "Fui atendido no horário e saí sabendo exatamente como seria o preparo para a cirurgia.",
+      "nome": "J. R., paciente",
+      "foto": "img/depoimento-avatar-2.webp"
+    },
+    {
+      "texto": "Gostei de a médica explicar os riscos e os cuidados antes de qualquer procedimento.",
+      "nome": "A. L., paciente",
+      "foto": "img/depoimento-avatar-3.webp"
     }
   ]
 };
