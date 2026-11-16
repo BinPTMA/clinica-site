@@ -2,6 +2,10 @@
    Se um texto for mudado no painel e não estiver aqui, o site mostra o português (nunca uma tradução errada). */
 window.INGLES = {
   // O coração por dentro
+  "Assistir": "Watch",
+  "Ligar som": "Sound on",
+  "Desligar som": "Sound off",
+  "Ver de novo": "Watch again",
   "O coração por dentro": "The heart, inside",
   "Cada batida conta uma história.": "Every heartbeat tells a story.",
   "A ausculta": "Listening",

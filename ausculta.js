@@ -4,6 +4,8 @@
 (() => {
   const box = document.getElementById('ausc'), cv = document.getElementById('ausc-cv');
   if (!box || !cv) return;
+  if (!innerWidth) { addEventListener('resize', () => location.reload(), { once: true }); return; } // aba aberta escondida: espera o tamanho real
+  if (matchMedia('(max-width: 860px)').matches) return modoVideo();
   const mq = matchMedia('(max-width: 860px)'), H = 720;
   let cel, A, B, N, W, DX, pasta, imgs;
   const src = i => pasta + (i < A ? 'a' + String(i + 1).padStart(3, '0') : 'b' + String(i - A + 1).padStart(3, '0')) + '.webp';
@@ -36,7 +38,7 @@
   // só começa a baixar quando o trecho estiver chegando na tela
   new IntersectionObserver((es, ob) => { if (es[0].isIntersecting && !comecou) { comecou = true; for (let k = 0; k < 6; k++) proximo(); ob.disconnect(); } }, { rootMargin: '600px' }).observe(box);
   escolher();
-  mq.addEventListener('change', () => { escolher(); medir(); pos = alvo; });
+  mq.addEventListener('change', () => location.reload()); // virou celular (vídeo com play) ou computador (rolagem)
   const perto = (i, d) => { for (let j = i; j >= 0 && j < N; j += d) if (imgs[j]) return j; return -1; };
 
   const NOMES = [['Veia cava superior', [622, 295], 'e', 232], ['Pulmão direito', [470, 345], 'e', 322], ['Átrio direito', [612, 410], 'e', 410], ['Ventrículo direito', [665, 500], 'e', 500],
@@ -91,4 +93,35 @@
   addEventListener('resize', () => { medir(); ultimo = -1; });
   document.fonts?.ready.then(() => { ultimo = -1; });
   medir(); pos = alvo; loop();
+
+  /* Celular: em vez de arrastar, um vídeo em pé com botão de play. Etapas e números acompanham o tempo do vídeo. */
+  function modoVideo() {
+    box.classList.add('modo-video');
+    const mold = box.querySelector('.ausc-moldura'), lis = [...box.querySelectorAll('.ausc-passos li')];
+    const en = (document.documentElement.lang || '').startsWith('en') && window.INGLES;
+    const tr = t => en && INGLES[t] || t;
+    const NOMES = ['Veia cava superior', 'Pulmão direito', 'Átrio direito', 'Ventrículo direito', 'Artéria carótida', 'Aorta', 'Tronco pulmonar', 'Pulmão esquerdo', 'Descendente anterior', 'Ventrículo esquerdo'];
+    const PONTOS = [[622, 295], [470, 345], [612, 410], [665, 500], [718, 140], [700, 300], [712, 356], [880, 420], [735, 482], [782, 545]];
+    const TEMPOS = [0, 8.6, 12.7, 18.5];
+    cv.remove(); document.getElementById('ausc-carga')?.remove();
+    mold.insertAdjacentHTML('beforeend', `
+      <video class="ausc-video" src="ausculta/celular.mp4" poster="ausculta/capa.webp" playsinline muted preload="metadata"></video>
+      <div class="ausc-pontos" aria-hidden="true">${PONTOS.map(([x, y], i) => `<span style="left:${((x - 352) / 576 * 100).toFixed(1)}%;top:${(y / 720 * 100).toFixed(1)}%;--i:${i}">${i + 1}</span>`).join('')}</div>
+      <button class="ausc-play" type="button" aria-label="${tr('Assistir')}"><i></i><span>${tr('Assistir')} <small>22 s</small></span></button>
+      <button class="ausc-som" type="button" hidden>${tr('Ligar som')}</button>
+      <button class="ausc-de-novo" type="button" hidden>${tr('Ver de novo')}</button>`);
+    document.getElementById('ausc-lista').innerHTML = NOMES.map((n, i) => `<li><b>${i + 1}</b>${tr(n)}</li>`).join('');
+    const v = mold.querySelector('video'), play = mold.querySelector('.ausc-play'), som = mold.querySelector('.ausc-som'), denovo = mold.querySelector('.ausc-de-novo');
+    const etapa = t => { const k = TEMPOS.filter(x => t >= x).length - 1; lis.forEach((li, i) => li.classList.toggle('on', i === k)); box.classList.toggle('fim', t >= 19); };
+    etapa(0);
+    const tocar = () => { v.play().catch(() => {}); };
+    play.onclick = () => { box.classList.add('tocando'); som.hidden = false; tocar(); };
+    v.onclick = () => { if (!box.classList.contains('tocando')) return; v.paused ? tocar() : v.pause(); };
+    v.onpause = () => { if (!v.ended) box.classList.add('pausado'); };
+    v.onplay = () => { box.classList.remove('pausado'); denovo.hidden = true; };
+    v.ontimeupdate = () => etapa(v.currentTime);
+    v.onended = () => { etapa(99); denovo.hidden = false; };
+    denovo.onclick = () => { v.currentTime = 0; box.classList.remove('fim'); tocar(); };
+    som.onclick = () => { v.muted = !v.muted; som.textContent = tr(v.muted ? 'Ligar som' : 'Desligar som'); };
+  }
 })();
