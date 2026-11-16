@@ -954,7 +954,7 @@ main .secao.escuro { border-radius: 50% 50% 50% 50% / var(--curva) var(--curva) 
 .chat-sug { flex-wrap: wrap; max-height: 104px; overflow-y: auto; padding-top: 10px; border-top: 1px solid var(--linha); }
 
 /* O coração por dentro (vídeo do Flow que anda com a rolagem, ausculta.js) */
-.ausc{height:480vh;position:relative}
+.ausc{height:320vh;position:relative}
 .ausc-palco{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:center}
 .ausc-grade{display:grid;grid-template-columns:minmax(240px,.6fr) minmax(0,1.4fr);gap:clamp(20px,3vw,48px);align-items:center;width:100%}
 .ausc-texto{display:grid;gap:20px}

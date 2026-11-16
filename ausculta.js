@@ -103,16 +103,16 @@
     const tr = t => en && INGLES[t] || t;
     const NOMES = ['Veia cava superior', 'Pulmão direito', 'Átrio direito', 'Ventrículo direito', 'Artéria carótida', 'Aorta', 'Tronco pulmonar', 'Pulmão esquerdo', 'Descendente anterior', 'Ventrículo esquerdo'];
     const PONTOS = [[622, 295], [470, 345], [612, 410], [665, 500], [718, 140], [700, 300], [712, 356], [880, 420], [735, 482], [782, 545]];
-    const TEMPOS = [0, 8.6, 12.7, 18.5];
+    const TEMPOS = [0, 3.1, 6.3, 10.7]; // tempos do vídeo acelerado (13 s)
     cv.remove(); document.getElementById('ausc-carga')?.remove();
     mold.insertAdjacentHTML('beforeend', `
       <video class="ausc-video" src="ausculta/celular.mp4" poster="ausculta/capa.webp" playsinline muted loop preload="none"></video>
       <div class="ausc-pontos" aria-hidden="true">${PONTOS.map(([x, y], i) => `<span style="left:${((x - 352) / 576 * 100).toFixed(1)}%;top:${(y / 720 * 100).toFixed(1)}%;--i:${i}">${i + 1}</span>`).join('')}</div>
-      <button class="ausc-play" type="button" aria-label="${tr('Assistir')}" hidden><i></i><span>${tr('Assistir')} <small>22 s</small></span></button>
+      <button class="ausc-play" type="button" aria-label="${tr('Assistir')}" hidden><i></i><span>${tr('Assistir')} <small>13 s</small></span></button>
       <button class="ausc-som" type="button">${tr('Ligar som')}</button>`);
     document.getElementById('ausc-lista').innerHTML = NOMES.map((n, i) => `<li><b>${i + 1}</b>${tr(n)}</li>`).join('');
     const v = mold.querySelector('video'), play = mold.querySelector('.ausc-play'), som = mold.querySelector('.ausc-som');
-    const etapa = t => { const k = TEMPOS.filter(x => t >= x).length - 1; lis.forEach((li, i) => li.classList.toggle('on', i === k)); box.classList.toggle('fim', t >= 19); };
+    const etapa = t => { const k = TEMPOS.filter(x => t >= x).length - 1; lis.forEach((li, i) => li.classList.toggle('on', i === k)); box.classList.toggle('fim', t >= 11.1); };
     etapa(0);
     let naTela = false, pausadoPelaPessoa = false;
     const tocar = () => v.play().then(() => { play.hidden = true; }).catch(() => { play.hidden = false; });
