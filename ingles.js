@@ -1,6 +1,17 @@
 /* Tradução para inglês. Cada texto em português aponta para a versão em inglês.
    Se um texto for mudado no painel e não estiver aqui, o site mostra o português (nunca uma tradução errada). */
 window.INGLES = {
+  // dúvidas rápidas
+  "Olá! Toque numa pergunta abaixo ou escreva a sua. Não escreva dados de saúde aqui.": "Hi! Tap a question below or type your own. Please don't share health information here.",
+  "Use o link que você recebeu ao pedir o horário, ou fale com a recepção.": "Use the link you received when you requested the appointment, or contact the front desk.",
+  "Telefone": "Phone",
+  "Leve documento com foto, carteirinha do convênio (se tiver), pedido médico e exames anteriores, além da lista dos remédios que você toma.": "Bring a photo ID, your insurance card (if any), the medical referral and previous tests, plus a list of the medicines you take.",
+  "Você escolhe a área, o médico e o horário. A recepção confirma pelo WhatsApp antes da consulta.": "You choose the area, the doctor and the time. The front desk confirms on WhatsApp before the visit.",
+  "Remarcar ou cancelar": "Reschedule or cancel",
+  "Médicos": "Doctors",
+  "Cirurgia do coração": "Heart surgery",
+  "Telefone e WhatsApp": "Phone and WhatsApp",
+  "Emergência": "Emergency",
   // menus, botões e partes fixas
   "Pular para o conteúdo": "Skip to content",
   "Serviços": "Services", "A clínica": "About us", "Equipe": "Team", "Convênios e dúvidas": "Insurance & FAQ", "Contato": "Contact",
@@ -308,7 +319,6 @@ Object.assign(window.INGLES, {
  "Dúvidas?": "Questions?",
  "Dúvidas rápidas": "Quick questions",
  "Fechar": "Close",
- "Olá! Posso ajudar com horário, endereço, convênios, agendamento e preparo de exames. Não escreva dados de saúde aqui.": "Hi! I can help with opening hours, address, insurance, booking and test preparation. Please don't write health information here.",
  "Sua pergunta": "Your question",
  "Escreva sua dúvida": "Type your question",
  "Enviar": "Send",

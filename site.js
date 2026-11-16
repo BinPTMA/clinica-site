@@ -521,7 +521,18 @@
   /* Assistente de dúvidas (respostas prontas, sem inteligência artificial e sem guardar conversa) */
   if (!previa) {
     const chat = document.createElement('div'); chat.className = 'chat';
+    const lk = (h, t) => `<a href="${h}">${L(t)}</a>`;
     const respostas = [
+      [/cancel|remarc|desmarc|mudar.*hor|reschedul/i, () => `${L('Use o link que você recebeu ao pedir o horário, ou fale com a recepção.')} <a href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp</a>`],
+      [/telefone|ligar|contato|whats|e-?mail|phone|contact|call/i, () => `${L('Telefone')}: ${esc(C.telefone)} · WhatsApp: <a href="${esc(zap)}" target="_blank" rel="noopener">${esc(zapLegivel(C.whatsapp))}</a> · ${esc(C.email)}`],
+      [/m[eé]dic|doutor|dra?\b|equipe|quem atende|doctor|team/i, () => `${D.medicos.filter(m => m.nome).map(m => `<a href="${linkMedico(m)}">${esc(m.nome)}</a>`).join(', ')}. ${lk('equipe.html', 'Ver a equipe')}`],
+      [/cirurgi|operar|opera[cç][aã]o|surgery/i, () => `${lk('guia-cirurgia.html', 'Guia da cirurgia')} · ${lk('area.html?a=' + (AREAS[0]?.id || ''), 'Cirurgia cardiovascular')}`],
+      [/servi[cç]o|especialidade|tratamento|[aá]rea|est[eé]tic|pele|cardiolog|integrativ|service|aesthetic/i, () => AREAS.map(a => `<a href="${linkArea(a)}">${esc(a.nome)}</a>`).join(' · ')],
+      [/levar|document|carteirinha|bring/i, () => L('Leve documento com foto, carteirinha do convênio (se tiver), pedido médico e exames anteriores, além da lista dos remédios que você toma.')],
+      [/primeira|como funciona|first visit|how does/i, () => `${L('Você escolhe a área, o médico e o horário. A recepção confirma pelo WhatsApp antes da consulta.')} ${lk('agendar.html', 'Pedir horário online')}`],
+      [/tour|foto|conhecer|estrutura|photos/i, () => `${lk('tour.html', 'Tour pela clínica')} · ${lk('clinica.html', 'A clínica')}`],
+      [/privacidade|lgpd|meus dados|privacy/i, () => lk('privacidade.html', 'Política de privacidade')],
+      [/direito|reclama|rights/i, () => lk('direitos.html', 'Direitos do paciente')],
       [/hor[aá]rio|abre|fecha|funciona|open|hours/i, () => `${status().txt}. ${D.horarios.map(h => `${h.dias}: ${h.abre}–${h.fecha}`).join(' · ')}.`],
       [/endere|onde fica|chegar|local|address|where/i, () => `${C.endereco}, ${C.bairroCidade}. <a href="${esc(C.linkMapa)}" target="_blank" rel="noopener">${L('Como chegar')}</a>`],
       [/conv[eê]nio|plano|insurance/i, () => `${D.convenios.filter(Boolean).join(', ')}. <a href="duvidas.html">${L('Convênios e dúvidas')}</a>`],
@@ -531,10 +542,10 @@
       [/pre[cç]o|valor|quanto custa|price|cost/i, () => `${L('Os valores são informados pela recepção.')} <a href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp</a>`]
     ];
     const acha = txt => { for (const [r, f] of respostas) if (r.test(txt)) return f(); const p = D.perguntas.find(x => slug(x.pergunta).split('-').filter(w => w.length > 4).some(w => slug(txt).includes(w))); return p ? esc(p.resposta) : `${L('Não encontrei essa resposta. Fale com a recepção:')} <a href="${esc(zap)}" target="_blank" rel="noopener">WhatsApp</a>`; };
-    const sugestoes = [L('Horário de atendimento'), L('Endereço'), L('Convênios'), L('Agendar'), L('Preparo para exames')];
+    const sugestoes = [L('Horário de atendimento'), L('Endereço'), L('Convênios'), L('Agendar'), L('Remarcar ou cancelar'), L('Médicos'), L('Serviços'), L('Cirurgia do coração'), L('O que levar'), L('Preparo para exames'), L('Telefone e WhatsApp'), L('Emergência')];
     chat.innerHTML = `<button type="button" class="chat-abre" aria-expanded="false" aria-controls="chat-caixa">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/>')}<span>${L('Dúvidas?')}</span></button>
       <div class="chat-caixa" id="chat-caixa" role="dialog" aria-label="${L('Dúvidas rápidas')}" hidden><div class="chat-topo"><b>${L('Dúvidas rápidas')}</b><button type="button" class="chat-fecha" aria-label="${L('Fechar')}">×</button></div>
-      <div class="chat-msgs" aria-live="polite"><p class="chat-b">${L('Olá! Posso ajudar com horário, endereço, convênios, agendamento e preparo de exames. Não escreva dados de saúde aqui.')}</p></div>
+      <div class="chat-msgs" aria-live="polite"><p class="chat-b">${L('Olá! Toque numa pergunta abaixo ou escreva a sua. Não escreva dados de saúde aqui.')}</p></div>
       <div class="chat-sug">${sugestoes.map(t => `<button type="button">${esc(t)}</button>`).join('')}</div>
       <form class="chat-form"><input aria-label="${L('Sua pergunta')}" placeholder="${L('Escreva sua dúvida')}" maxlength="140"><button class="btn btn-escuro" type="submit">${L('Enviar')}</button></form></div>`;
     document.body.appendChild(chat);

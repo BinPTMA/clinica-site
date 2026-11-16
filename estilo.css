@@ -951,4 +951,4 @@ main .secao.escuro { border-radius: 50% 50% 50% 50% / var(--curva) var(--curva) 
 /* dúvidas rápidas: as sugestões nunca somem quando a conversa cresce (15/11) */
 .chat-msgs { min-height: 0; }
 .chat-topo, .chat-sug, .chat-form { flex: none; }
-.chat-sug { flex-wrap: wrap; overflow: visible; padding-top: 10px; border-top: 1px solid var(--linha); }
+.chat-sug { flex-wrap: wrap; max-height: 104px; overflow-y: auto; padding-top: 10px; border-top: 1px solid var(--linha); }
