@@ -952,3 +952,35 @@ main .secao.escuro { border-radius: 50% 50% 50% 50% / var(--curva) var(--curva) 
 .chat-msgs { min-height: 0; }
 .chat-topo, .chat-sug, .chat-form { flex: none; }
 .chat-sug { flex-wrap: wrap; max-height: 104px; overflow-y: auto; padding-top: 10px; border-top: 1px solid var(--linha); }
+
+/* O coração por dentro (vídeo do Flow que anda com a rolagem, ausculta.js) */
+.ausc{height:480vh;position:relative}
+.ausc-palco{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:center}
+.ausc-grade{display:grid;grid-template-columns:minmax(240px,.6fr) minmax(0,1.4fr);gap:clamp(20px,3vw,48px);align-items:center;width:100%}
+.ausc-texto{display:grid;gap:20px}
+.ausc-texto h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.4vw,46px);line-height:1.04;margin:0;text-wrap:balance}
+.ausc-passos{list-style:none;margin:0;padding:0;display:grid;gap:4px;position:relative}
+.ausc-passos::before{content:"";position:absolute;left:5px;top:10px;bottom:10px;width:2px;background:var(--linha-forte)}
+.ausc-passos i{position:absolute;left:5px;top:10px;width:2px;height:0;background:var(--tinta-2)}
+.ausc-passos li{position:relative;padding:8px 0 8px 28px;color:var(--numero);transition:color .4s}
+.ausc-passos li::before{content:"";position:absolute;left:0;top:15px;width:12px;height:12px;border-radius:50%;background:var(--fundo);border:2px solid var(--linha-forte);transition:.4s}
+.ausc-passos li b{display:block;font:400 22px/1.2 var(--serif);color:inherit}
+.ausc-passos li span{font-size:14px;display:block;max-height:0;overflow:hidden;opacity:0;transition:max-height .5s,opacity .5s}
+.ausc-passos li.on{color:var(--tinta)}
+.ausc-passos li.on::before{border-color:var(--tinta-2);background:var(--tinta-2)}
+.ausc-passos li.on span{max-height:80px;opacity:1;color:var(--suave)}
+.ausc-moldura{position:relative;border-radius:28px;overflow:hidden;background:#e1d9c7;aspect-ratio:16/9;box-shadow:0 30px 60px -30px rgba(var(--sombra-rgb),.35),0 0 0 1px rgba(var(--sombra-rgb),.05)}
+.ausc-moldura canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ausc-carga{position:absolute;right:16px;bottom:14px;font-size:12px;font-weight:600;color:var(--suave);background:rgba(251,248,242,.9);padding:3px 10px;border-radius:999px;transition:opacity .5s}
+.ausc-carga:empty{display:none}
+.ausc-lista{display:none;list-style:none;margin:0;padding:0;gap:4px 14px;grid-template-columns:1fr 1fr;font-size:13px}
+.ausc-lista li b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--tinta);color:var(--fundo);font-size:10px;margin-right:6px}
+@media (max-width:860px){
+  .ausc{height:420vh}
+  .ausc-grade{grid-template-columns:1fr;gap:12px}
+  .ausc-texto{order:2;gap:8px}.ausc-texto h2,.ausc-texto .rotulo{display:none}
+  .ausc-passos li{padding-block:2px}.ausc-passos li:not(.on){display:none}.ausc-passos::before,.ausc-passos i{display:none}
+  .ausc-moldura{aspect-ratio:4/5;width:min(100%,50svh);margin-inline:auto;border-radius:22px}
+  .ausc.fim .ausc-lista{display:grid}
+}
+@media (prefers-reduced-motion:reduce){.ausc{height:auto}.ausc-palco{position:static;height:auto;padding-block:64px}}

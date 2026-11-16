@@ -1,6 +1,27 @@
 /* Tradução para inglês. Cada texto em português aponta para a versão em inglês.
    Se um texto for mudado no painel e não estiver aqui, o site mostra o português (nunca uma tradução errada). */
 window.INGLES = {
+  // O coração por dentro
+  "O coração por dentro": "The heart, inside",
+  "Cada batida conta uma história.": "Every heartbeat tells a story.",
+  "A ausculta": "Listening",
+  "Tudo começa ouvindo o coração com atenção.": "It all starts by carefully listening to the heart.",
+  "Por baixo da pele": "Beneath the skin",
+  "A cada batida, aparece o que o exame mostra por dentro.": "With each beat, what the exam shows inside comes into view.",
+  "Coração e pulmões": "Heart and lungs",
+  "Os dois trabalham juntos, batida após batida.": "They work together, beat after beat.",
+  "Os grandes vasos": "The great vessels",
+  "Aorta, veias cavas, coronárias: onde atua a cirurgia cardiovascular.": "Aorta, venae cavae, coronary arteries: where cardiovascular surgery works.",
+  "Veia cava superior": "Superior vena cava",
+  "Pulmão direito": "Right lung",
+  "Átrio direito": "Right atrium",
+  "Ventrículo direito": "Right ventricle",
+  "Artéria carótida": "Carotid artery",
+  "Aorta": "Aorta",
+  "Tronco pulmonar": "Pulmonary trunk",
+  "Pulmão esquerdo": "Left lung",
+  "Descendente anterior": "Left anterior descending",
+  "Ventrículo esquerdo": "Left ventricle",
   // dúvidas rápidas
   "Olá! Toque numa pergunta abaixo ou escreva a sua. Não escreva dados de saúde aqui.": "Hi! Tap a question below or type your own. Please don't share health information here.",
   "Use o link que você recebeu ao pedir o horário, ou fale com a recepção.": "Use the link you received when you requested the appointment, or contact the front desk.",
