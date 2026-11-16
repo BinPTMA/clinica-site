@@ -94,7 +94,8 @@
   document.fonts?.ready.then(() => { ultimo = -1; });
   medir(); pos = alvo; loop();
 
-  /* Celular: em vez de arrastar, um vídeo em pé com botão de play. Etapas e números acompanham o tempo do vídeo. */
+  /* Celular: vídeo em pé que toca sozinho (mudo, em loop) quando aparece na tela e pausa quando sai.
+     Se o celular bloquear a reprodução automática (iPhone em economia de bateria), aparece o botão de play. */
   function modoVideo() {
     box.classList.add('modo-video');
     const mold = box.querySelector('.ausc-moldura'), lis = [...box.querySelectorAll('.ausc-passos li')];
@@ -105,23 +106,23 @@
     const TEMPOS = [0, 8.6, 12.7, 18.5];
     cv.remove(); document.getElementById('ausc-carga')?.remove();
     mold.insertAdjacentHTML('beforeend', `
-      <video class="ausc-video" src="ausculta/celular.mp4" poster="ausculta/capa.webp" playsinline muted preload="metadata"></video>
+      <video class="ausc-video" src="ausculta/celular.mp4" poster="ausculta/capa.webp" playsinline muted loop preload="none"></video>
       <div class="ausc-pontos" aria-hidden="true">${PONTOS.map(([x, y], i) => `<span style="left:${((x - 352) / 576 * 100).toFixed(1)}%;top:${(y / 720 * 100).toFixed(1)}%;--i:${i}">${i + 1}</span>`).join('')}</div>
-      <button class="ausc-play" type="button" aria-label="${tr('Assistir')}"><i></i><span>${tr('Assistir')} <small>22 s</small></span></button>
-      <button class="ausc-som" type="button" hidden>${tr('Ligar som')}</button>
-      <button class="ausc-de-novo" type="button" hidden>${tr('Ver de novo')}</button>`);
+      <button class="ausc-play" type="button" aria-label="${tr('Assistir')}" hidden><i></i><span>${tr('Assistir')} <small>22 s</small></span></button>
+      <button class="ausc-som" type="button">${tr('Ligar som')}</button>`);
     document.getElementById('ausc-lista').innerHTML = NOMES.map((n, i) => `<li><b>${i + 1}</b>${tr(n)}</li>`).join('');
-    const v = mold.querySelector('video'), play = mold.querySelector('.ausc-play'), som = mold.querySelector('.ausc-som'), denovo = mold.querySelector('.ausc-de-novo');
+    const v = mold.querySelector('video'), play = mold.querySelector('.ausc-play'), som = mold.querySelector('.ausc-som');
     const etapa = t => { const k = TEMPOS.filter(x => t >= x).length - 1; lis.forEach((li, i) => li.classList.toggle('on', i === k)); box.classList.toggle('fim', t >= 19); };
     etapa(0);
-    const tocar = () => { v.play().catch(() => {}); };
-    play.onclick = () => { box.classList.add('tocando'); som.hidden = false; tocar(); };
-    v.onclick = () => { if (!box.classList.contains('tocando')) return; v.paused ? tocar() : v.pause(); };
-    v.onpause = () => { if (!v.ended) box.classList.add('pausado'); };
-    v.onplay = () => { box.classList.remove('pausado'); denovo.hidden = true; };
+    let naTela = false, pausadoPelaPessoa = false;
+    const tocar = () => v.play().then(() => { play.hidden = true; }).catch(() => { play.hidden = false; });
+    new IntersectionObserver(es => {
+      naTela = es[0].isIntersecting;
+      if (naTela && !pausadoPelaPessoa) { v.preload = 'auto'; tocar(); } else if (!naTela) v.pause();
+    }, { threshold: .45 }).observe(mold);
+    play.onclick = () => { pausadoPelaPessoa = false; tocar(); };
+    v.onclick = () => { if (v.paused) { pausadoPelaPessoa = false; tocar(); } else { pausadoPelaPessoa = true; v.pause(); play.hidden = false; } };
     v.ontimeupdate = () => etapa(v.currentTime);
-    v.onended = () => { etapa(99); denovo.hidden = false; };
-    denovo.onclick = () => { v.currentTime = 0; box.classList.remove('fim'); tocar(); };
-    som.onclick = () => { v.muted = !v.muted; som.textContent = tr(v.muted ? 'Ligar som' : 'Desligar som'); };
+    som.onclick = () => { v.muted = !v.muted; som.textContent = tr(v.muted ? 'Ligar som' : 'Desligar som'); if (v.paused) tocar(); };
   }
 })();
